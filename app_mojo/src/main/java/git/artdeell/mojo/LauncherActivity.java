@@ -53,6 +53,7 @@ public class LauncherActivity extends BaseActivity {
 
     private FragmentContainerView mFragmentView;
     private ImageButton mSettingsButton;
+    private View mAccountSpinnerView;
     private ProgressLayout mProgressLayout;
     private ProgressServiceKeeper mProgressServiceKeeper;
     private NotificationManager mNotificationManager;
@@ -64,6 +65,13 @@ public class LauncherActivity extends BaseActivity {
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
                     ? R.drawable.ic_px_sliders : R.drawable.ic_px_home));
+
+            // The account button is shown only on the main screen
+            Fragment current = fm.findFragmentById(R.id.container_fragment);
+            if(mAccountSpinnerView != null) {
+                mAccountSpinnerView.setVisibility(current instanceof MainMenuFragment
+                        ? View.VISIBLE : View.INVISIBLE);
+            }
         }
     };
 
@@ -326,6 +334,7 @@ public class LauncherActivity extends BaseActivity {
     private void bindViews(){
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
+        mAccountSpinnerView = findViewById(R.id.account_spinner);
         mProgressLayout = findViewById(R.id.progress_layout);
     }
 }
