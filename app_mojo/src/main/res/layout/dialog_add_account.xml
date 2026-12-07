@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Окно "Добавить аккаунт": Лицензия, Офлайн, Ely.by, Закрыть -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/pixel_panel"
+        android:backgroundTint="#26314A"
+        android:backgroundTintMode="multiply"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/noto_sans_bold"
+            android:text="Добавить аккаунт"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp" />
+
+        <!-- Лицензия: вход через Microsoft -->
+        <Button
+            android:id="@+id/add_account_license"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/play_button_background"
+            android:fontFamily="@font/noto_sans_bold"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:stateListAnimator="@null"
+            android:text="Лицензия"
+            android:textAllCaps="false"
+            android:textColor="#0B2610"
+            android:textSize="16sp" />
+
+        <!-- Офлайн: локальный вход по нику -->
+        <LinearLayout
+            android:id="@+id/add_account_offline"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/pixel_panel"
+            android:backgroundTint="#161C2C"
+            android:backgroundTintMode="multiply"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/noto_sans_bold"
+                android:text="Офлайн"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="нет Realms и нет лицензионных серверов"
+                android:textColor="#A9B4C2"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Ely.by -->
+        <Button
+            android:id="@+id/add_account_elyby"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/pixel_panel"
+            android:backgroundTint="#161C2C"
+            android:backgroundTintMode="multiply"
+            android:fontFamily="@font/noto_sans_bold"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:stateListAnimator="@null"
+            android:text="Ely.by"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/add_account_close"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_gravity="end"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/pixel_panel"
+            android:backgroundTint="#161C2C"
+            android:backgroundTintMode="multiply"
+            android:fontFamily="@font/noto_sans_bold"
+            android:minWidth="96dp"
+            android:minHeight="0dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:stateListAnimator="@null"
+            android:text="Закрыть"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>
