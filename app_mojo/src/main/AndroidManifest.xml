@@ -53,6 +53,7 @@
             android:name=".TestStorageActivity"
             android:exported="true"
             android:label="@string/app_short_name"
+            android:screenOrientation="sensorLandscape"
             android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -62,6 +63,7 @@
         </activity>
         <activity
             android:name=".LauncherActivity"
+            android:screenOrientation="sensorLandscape"
             android:label="@string/app_short_name"
             android:windowSoftInputMode="adjustResize"/>
         <activity
