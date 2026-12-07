@@ -1,34 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="120"
+    android:exitFadeDuration="350">
 
     <item android:state_pressed="true">
         <layer-list>
-            <item android:left="2dp" android:top="0dp" android:right="2dp" android:bottom="0dp">
+            <item android:left="4dp" android:top="0dp" android:right="4dp" android:bottom="0dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#000000" />
                 </shape>
             </item>
-            <item android:left="0dp" android:top="2dp" android:right="0dp" android:bottom="2dp">
+            <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#000000" />
                 </shape>
             </item>
-            <item android:left="4dp" android:top="2dp" android:right="4dp" android:bottom="2dp">
+            <item android:left="0dp" android:top="4dp" android:right="0dp" android:bottom="4dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#000000" />
+                </shape>
+            </item>
+            <item android:left="6dp" android:top="2dp" android:right="6dp" android:bottom="2dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#1B8F45" />
                 </shape>
             </item>
-            <item android:left="2dp" android:top="4dp" android:right="2dp" android:bottom="4dp">
+            <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#1B8F45" />
                 </shape>
             </item>
-            <item android:left="6dp" android:top="4dp" android:right="6dp" android:bottom="4dp">
+            <item android:left="2dp" android:top="6dp" android:right="2dp" android:bottom="6dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#1B8F45" />
+                </shape>
+            </item>
+            <item android:left="8dp" android:top="4dp" android:right="8dp" android:bottom="4dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#239A4F" />
                 </shape>
             </item>
-            <item android:left="4dp" android:top="6dp" android:right="4dp" android:bottom="6dp">
+            <item android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#239A4F" />
+                </shape>
+            </item>
+            <item android:left="4dp" android:top="8dp" android:right="4dp" android:bottom="8dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#239A4F" />
                 </shape>
@@ -38,32 +55,47 @@
 
     <item android:state_enabled="false">
         <layer-list>
-            <item android:left="2dp" android:top="0dp" android:right="2dp" android:bottom="0dp">
+            <item android:left="4dp" android:top="0dp" android:right="4dp" android:bottom="0dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#000000" />
                 </shape>
             </item>
-            <item android:left="0dp" android:top="2dp" android:right="0dp" android:bottom="2dp">
+            <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#000000" />
                 </shape>
             </item>
-            <item android:left="4dp" android:top="2dp" android:right="4dp" android:bottom="2dp">
+            <item android:left="0dp" android:top="4dp" android:right="0dp" android:bottom="4dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#000000" />
+                </shape>
+            </item>
+            <item android:left="6dp" android:top="2dp" android:right="6dp" android:bottom="2dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#1B2438" />
                 </shape>
             </item>
-            <item android:left="2dp" android:top="4dp" android:right="2dp" android:bottom="4dp">
+            <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#1B2438" />
                 </shape>
             </item>
-            <item android:left="6dp" android:top="4dp" android:right="6dp" android:bottom="4dp">
+            <item android:left="2dp" android:top="6dp" android:right="2dp" android:bottom="6dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#1B2438" />
+                </shape>
+            </item>
+            <item android:left="8dp" android:top="4dp" android:right="8dp" android:bottom="4dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#2A3550" />
                 </shape>
             </item>
-            <item android:left="4dp" android:top="6dp" android:right="4dp" android:bottom="6dp">
+            <item android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#2A3550" />
+                </shape>
+            </item>
+            <item android:left="4dp" android:top="8dp" android:right="4dp" android:bottom="8dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#2A3550" />
                 </shape>
@@ -73,42 +105,62 @@
 
     <item>
         <layer-list>
-            <item android:left="2dp" android:top="0dp" android:right="2dp" android:bottom="0dp">
+            <item android:left="4dp" android:top="0dp" android:right="4dp" android:bottom="0dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#000000" />
                 </shape>
             </item>
-            <item android:left="0dp" android:top="2dp" android:right="0dp" android:bottom="2dp">
+            <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#000000" />
                 </shape>
             </item>
-            <item android:left="4dp" android:top="2dp" android:right="4dp" android:bottom="2dp">
+            <item android:left="0dp" android:top="4dp" android:right="0dp" android:bottom="4dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#000000" />
+                </shape>
+            </item>
+            <item android:left="6dp" android:top="2dp" android:right="6dp" android:bottom="2dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#1B8F45" />
                 </shape>
             </item>
-            <item android:left="2dp" android:top="4dp" android:right="2dp" android:bottom="4dp">
+            <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#1B8F45" />
                 </shape>
             </item>
-            <item android:left="4dp" android:top="2dp" android:right="6dp" android:bottom="4dp">
+            <item android:left="2dp" android:top="6dp" android:right="2dp" android:bottom="6dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#1B8F45" />
+                </shape>
+            </item>
+            <item android:left="6dp" android:top="2dp" android:right="8dp" android:bottom="4dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#7DF0A8" />
                 </shape>
             </item>
-            <item android:left="2dp" android:top="4dp" android:right="4dp" android:bottom="6dp">
+            <item android:left="4dp" android:top="4dp" android:right="6dp" android:bottom="6dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#7DF0A8" />
                 </shape>
             </item>
-            <item android:left="6dp" android:top="4dp" android:right="6dp" android:bottom="4dp">
+            <item android:left="2dp" android:top="6dp" android:right="4dp" android:bottom="8dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#7DF0A8" />
+                </shape>
+            </item>
+            <item android:left="8dp" android:top="4dp" android:right="8dp" android:bottom="4dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#2FD16B" />
                 </shape>
             </item>
-            <item android:left="4dp" android:top="6dp" android:right="4dp" android:bottom="6dp">
+            <item android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#2FD16B" />
+                </shape>
+            </item>
+            <item android:left="4dp" android:top="8dp" android:right="4dp" android:bottom="8dp">
                 <shape android:shape="rectangle">
                     <solid android:color="#2FD16B" />
                 </shape>
