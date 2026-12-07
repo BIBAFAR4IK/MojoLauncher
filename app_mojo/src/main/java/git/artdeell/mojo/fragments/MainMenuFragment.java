@@ -67,6 +67,10 @@ public class MainMenuFragment extends Fragment {
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
 
         mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+        View.OnClickListener soon = v -> Toast.makeText(requireContext(), "Скоро", Toast.LENGTH_SHORT).show();
+        view.findViewById(R.id.card_shop).setOnClickListener(soon);
+        view.findViewById(R.id.card_skin).setOnClickListener(soon);
+        view.findViewById(R.id.card_friends).setOnClickListener(soon);
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
 
