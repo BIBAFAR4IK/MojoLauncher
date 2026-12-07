@@ -28,6 +28,7 @@ import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.extra.ExtraListener;
 import git.artdeell.mojo.fragments.InstanceEditorFragment;
+import git.artdeell.mojo.fragments.InstanceLibraryFragment;
 import git.artdeell.mojo.fragments.ProfileTypeSelectFragment;
 import git.artdeell.mojo.instances.DisplayInstance;
 import git.artdeell.mojo.instances.Instances;
@@ -121,22 +122,9 @@ public class mcVersionSpinner extends ExtendedTextView {
         addOnAttachStateChangeListener(new ExtraAttachListener());
         setSelection(0);
 
-        // Popup window behavior
-        setOnClickListener(new OnClickListener() {
-            final int offset = -getContext().getResources().getDimensionPixelOffset(R.dimen._4sdp);
-            @Override
-            public void onClick(View v) {
-                if(mPopupWindow == null) getPopupWindow();
-
-                if(mPopupWindow.isShowing()){
-                    mPopupWindow.dismiss();
-                    return;
-                }
-                mPopupWindow.showAsDropDown(mcVersionSpinner.this, 0, offset);
-                // Post() is required for the layout inflation phase
-                post(() -> mListView.setSelection(mSelectedIndex));
-            }
-        });
+        // Opens the "My builds" screen instead of the old dropdown list
+        setOnClickListener(v -> Tools.swapFragment((FragmentActivity) getContext(),
+                InstanceLibraryFragment.class, InstanceLibraryFragment.TAG, null));
     }
 
     private void performExtraAction(InstanceAdapterExtra extra) {
