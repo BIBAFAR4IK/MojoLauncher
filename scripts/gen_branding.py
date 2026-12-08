@@ -76,6 +76,7 @@ changed = 0
 for f in glob.glob(f"{RES}/values*/strings.xml"):
     t = open(f, encoding="utf-8").read()
     n = re.sub(r"MJ ?[Ll]auncher", APP_NAME, t)
+    n = re.sub(r"\bMJ\b", "Mogger", n)
     if n != t:
         open(f, "w", encoding="utf-8").write(n)
         changed += 1
