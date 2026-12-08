@@ -43,12 +43,15 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
         mPlayButton.setBackgroundResource(R.drawable.play_button_background);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
-        mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
+        // Редактор профиля: долгое нажатие на кнопку версии (кнопки-карандаша больше нет)
+        mVersionSpinner.setOnLongClickListener(v -> {
+            mVersionSpinner.openProfileEditor(requireActivity());
+            return true;
+        });
 
         mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
         View.OnClickListener soon = v -> Toast.makeText(requireContext(), "Скоро", Toast.LENGTH_SHORT).show();
