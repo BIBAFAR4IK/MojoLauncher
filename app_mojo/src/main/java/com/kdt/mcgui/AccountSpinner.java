@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -127,7 +128,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         setOnItemSelectedListener(this);
         reload();
 
-        setBackgroundColor(getResources().getColor(R.color.background_status_bar));
+        setBackgroundResource(R.drawable.account_panel_bg);
         mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
         mLoginBarPaint.setStrokeWidth(getResources().getDimensionPixelOffset(R.dimen._2sdp));
         mLoginStepAnimator.addUpdateListener(this);
@@ -193,6 +194,8 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
+        // The login progress line is drawn only while logging in (or after an error)
+        if(mLoginStep >= mMaxSteps && mLoginBarPaint.getColor() != Color.RED) return;
         float bottom = getHeight() - mLoginBarPaint.getStrokeWidth()/2;
         float lineFillPercent = (mLoginStep / mMaxSteps);
         canvas.drawLine(0, bottom, lineFillPercent * getWidth(), bottom, mLoginBarPaint);
@@ -272,71 +275,108 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
             mInflater = LayoutInflater.from(context);
         }
 
+        /* The closed button: avatar, name and account type */
         @NonNull
         @Override
         public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-            if(convertView == null) {
+            if(convertView == null || convertView.getId() != R.id.account_chip_root) {
                 convertView = mInflater.inflate(R.layout.item_account, parent, false);
             }
-            populateView(convertView, position, false);
+            populateChip(convertView, position);
             return convertView;
         }
 
+        /* A row of the opened list */
         @Override
         public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-            if(convertView == null) {
-                convertView = mInflater.inflate(R.layout.item_account, parent, false);
+            if(convertView == null || convertView.getId() != R.id.account_row_root) {
+                convertView = mInflater.inflate(R.layout.item_account_row, parent, false);
             }
-            populateView(convertView, position, true);
+            populateRow(convertView, position);
             return convertView;
         }
 
-        private void populateView(View view, int position, boolean isDropDown) {
-            Resources resources = getResources();
-            Resources.Theme theme = getContext().getTheme();
-
-            ExtendedTextView textview = view.findViewById(R.id.account_item);
-            ImageView deleteButton = view.findViewById(R.id.delete_account_button);
+        private void populateChip(View view, int position) {
+            ImageView head = view.findViewById(R.id.account_head);
+            TextView name = view.findViewById(R.id.account_name);
+            TextView subtitle = view.findViewById(R.id.account_subtitle);
 
             if(position == 0) {
                 // "Add account" button
-                Drawable plusDrawable = ResourcesCompat.getDrawable(resources, R.drawable.ic_add, theme);
-                textview.setCompoundDrawables(plusDrawable, null, null, null);
-                textview.setText(R.string.main_add_account);
-                deleteButton.setVisibility(View.GONE);
-                // Only activate the listener behaviour when in drop-down mode
-                // or when there's no accounts
-                if(isDropDown || getCount() == 1) view.setOnClickListener(v-> createAccount());
+                head.setImageDrawable(getPlusDrawable());
+                name.setText("Добавить аккаунт");
+                subtitle.setVisibility(View.GONE);
+                // React to clicks directly only when there are no accounts yet
+                if(getCount() == 1) view.setOnClickListener(v -> createAccount());
+                else clearClick(view);
                 return;
             }
 
-            if(isDropDown) {
-                deleteButton.setVisibility(View.VISIBLE);
-                deleteButton.setOnClickListener((v)->showDeleteDialog(v.getContext(), position));
-            }else {
-                deleteButton.setVisibility(View.GONE);
-            }
+            Account account = Objects.requireNonNull(getItem(position));
+            head.setImageDrawable(getHead(account));
+            name.setText(account.username);
+            subtitle.setText(getTypeLabel(account));
+            subtitle.setVisibility(View.VISIBLE);
+            clearClick(view);
+        }
 
+        private void populateRow(View view, int position) {
+            ImageView head = view.findViewById(R.id.account_head);
+            TextView name = view.findViewById(R.id.account_name);
+            TextView subtitle = view.findViewById(R.id.account_subtitle);
+            TextView selected = view.findViewById(R.id.account_selected);
+            ImageView deleteButton = view.findViewById(R.id.delete_account_button);
+
+            if(position == 0) {
+                // "Add account" row
+                head.setImageDrawable(getPlusDrawable());
+                name.setText("Добавить аккаунт");
+                subtitle.setVisibility(View.GONE);
+                selected.setVisibility(View.GONE);
+                deleteButton.setVisibility(View.GONE);
+                view.setOnClickListener(v -> createAccount());
+                return;
+            }
 
             Account account = Objects.requireNonNull(getItem(position));
+            head.setImageDrawable(getHead(account));
+            name.setText(account.username);
+            subtitle.setText(getTypeLabel(account));
+            subtitle.setVisibility(View.VISIBLE);
+            selected.setVisibility(position == AccountSpinner.this.getSelectedItemPosition()
+                    ? View.VISIBLE : View.GONE);
+            deleteButton.setVisibility(View.VISIBLE);
+            deleteButton.setOnClickListener((v)->showDeleteDialog(v.getContext(), position));
+            clearClick(view);
+        }
 
-            int authTypeResource = account.authType.iconResource;
+        /* Rows are reused, so a click listener from the "Add account" row must not survive */
+        private void clearClick(View view) {
+            view.setOnClickListener(null);
+            view.setClickable(false);
+        }
 
-            Drawable authType = null;
-            if(authTypeResource != 0) {
-                authType = ResourcesCompat.getDrawable(resources, authTypeResource, theme);
-            }
+        private Drawable getPlusDrawable() {
+            return ResourcesCompat.getDrawable(getResources(), R.drawable.ic_add, getContext().getTheme());
+        }
 
+        private Drawable getHead(Account account) {
             int headCacheHash = System.identityHashCode(account);
             BitmapDrawable accountHead = mSkinHeadCache.get(headCacheHash);
             if (accountHead == null){
-                Bitmap accountSkinFace = account.getSkinFace();
-                accountHead = new BitmapDrawable(resources, accountSkinFace);
+                accountHead = new BitmapDrawable(getResources(), account.getSkinFace());
+                accountHead.setFilterBitmap(false);
                 mSkinHeadCache.put(headCacheHash, accountHead);
             }
+            return accountHead;
+        }
 
-            textview.setText(account.username);
-            textview.setCompoundDrawablesRelative(accountHead, null, authType, null);
+        private String getTypeLabel(Account account) {
+            switch (account.authType) {
+                case MICROSOFT: return "Лицензия";
+                case ELY_BY: return "Ely.by";
+                default: return "Офлайн";
+            }
         }
 
         private void showDeleteDialog(Context context, int position) {
