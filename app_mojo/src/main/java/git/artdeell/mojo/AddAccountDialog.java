@@ -50,23 +50,31 @@ public final class AddAccountDialog {
         final View pageOffline = dialog.findViewById(R.id.page_offline);
         final EditText nick = dialog.findViewById(R.id.offline_nick);
 
-        // Страница 1
-        dialog.findViewById(R.id.add_account_license).setOnClickListener(v -> launch(dialog, activity,
-                MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG));
-        dialog.findViewById(R.id.add_account_elyby).setOnClickListener(v -> launch(dialog, activity,
-                ElyByLoginFragment.class, ElyByLoginFragment.TAG));
+        final View pageLicense = dialog.findViewById(R.id.page_license);
+        final View pageElyBy = dialog.findViewById(R.id.page_elyby);
+        final View[] pages = {pageMethods, pageOffline, pageLicense, pageElyBy};
+
+        // Страница 1: выбор способа входа
+        dialog.findViewById(R.id.add_account_license).setOnClickListener(v -> showPage(pages, pageLicense));
+        dialog.findViewById(R.id.add_account_elyby).setOnClickListener(v -> showPage(pages, pageElyBy));
         dialog.findViewById(R.id.add_account_offline).setOnClickListener(v -> {
-            pageMethods.setVisibility(View.GONE);
-            pageOffline.setVisibility(View.VISIBLE);
+            showPage(pages, pageOffline);
             nick.requestFocus();
         });
         dialog.findViewById(R.id.add_account_close).setOnClickListener(v -> dialog.dismiss());
 
+        // Лицензия (Microsoft) и Ely.by: "Назад", "Закрыть" и кнопка входа
+        dialog.findViewById(R.id.license_back).setOnClickListener(v -> showPage(pages, pageMethods));
+        dialog.findViewById(R.id.license_close).setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.license_login).setOnClickListener(v -> launch(dialog, activity,
+                MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG));
+        dialog.findViewById(R.id.elyby_back).setOnClickListener(v -> showPage(pages, pageMethods));
+        dialog.findViewById(R.id.elyby_close).setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.elyby_login).setOnClickListener(v -> launch(dialog, activity,
+                ElyByLoginFragment.class, ElyByLoginFragment.TAG));
+
         // Страница 2
-        dialog.findViewById(R.id.offline_back).setOnClickListener(v -> {
-            pageOffline.setVisibility(View.GONE);
-            pageMethods.setVisibility(View.VISIBLE);
-        });
+        dialog.findViewById(R.id.offline_back).setOnClickListener(v -> showPage(pages, pageMethods));
         dialog.findViewById(R.id.offline_close).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.offline_create).setOnClickListener(v -> {
             String name = nick.getText().toString();
@@ -92,6 +100,11 @@ public final class AddAccountDialog {
                     activity.getWindow().getDecorView().getSystemUiVisibility());
         }
         dialog.show();
+    }
+
+    /** Показывает одну страницу окна, остальные прячет */
+    private static void showPage(View[] pages, View target) {
+        for (View page : pages) page.setVisibility(page == target ? View.VISIBLE : View.GONE);
     }
 
     private static void launch(Dialog dialog, FragmentActivity activity,
