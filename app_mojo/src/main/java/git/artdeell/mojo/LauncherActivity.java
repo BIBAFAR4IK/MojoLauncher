@@ -30,6 +30,7 @@ import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.extra.ExtraListener;
 import git.artdeell.mojo.fragments.MainMenuFragment;
+import git.artdeell.mojo.fragments.SettingsHostFragment;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import git.artdeell.mojo.fragments.InstanceLibraryFragment;
 import git.artdeell.mojo.fragments.MicrosoftLoginFragment;
@@ -131,7 +132,7 @@ public class LauncherActivity extends BaseActivity {
         if(manager.isStateSaved()) return;
         Fragment fragment = manager.findFragmentById(mFragmentView.getId());
         if(fragment instanceof MainMenuFragment){
-            Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null);
+            Tools.swapFragment(this, SettingsHostFragment.class, SettingsHostFragment.TAG, null);
         } else{
             // The setting button doubles as a home button now
             Tools.backToMainMenu(this);
