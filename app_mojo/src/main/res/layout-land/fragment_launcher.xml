@@ -168,32 +168,172 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/news_button"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_panel"
+                android:backgroundTint="#26314A"
+                android:backgroundTintMode="multiply"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/mcl_tab_wiki"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/social_media_button"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_panel"
+                android:backgroundTint="#26314A"
+                android:backgroundTintMode="multiply"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/mcl_button_social_media"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/custom_control_button"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_panel"
+                android:backgroundTint="#26314A"
+                android:backgroundTintMode="multiply"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/mcl_option_customcontrol"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/install_jar_button"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_panel"
+                android:backgroundTint="#26314A"
+                android:backgroundTintMode="multiply"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/main_install_jar_file"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/share_logs_button"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_panel"
+                android:backgroundTint="#26314A"
+                android:backgroundTintMode="multiply"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/main_share_logs"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/open_files_button"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_panel"
+                android:backgroundTint="#26314A"
+                android:backgroundTintMode="multiply"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/mcl_button_open_directory"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Нижняя плашка по центру: выбор версии, редактирование, кнопка Играть -->
+    <!-- Нижняя плашка: полупрозрачная, уходит за нижний край экрана -->
     <LinearLayout
         android:id="@+id/bottom_plate"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/pixel_panel"
-        android:backgroundTint="#2A2B33"
-        android:backgroundTintMode="multiply"
-        android:gravity="center_vertical"
+        android:layout_marginBottom="-24dp"
+        android:background="@drawable/bottom_plate_background"
+        android:gravity="top"
         android:orientation="horizontal"
-        android:padding="12dp"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="36dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintWidth_percent="0.52">
+        app:layout_constraintWidth_percent="0.56">
 
         <com.kdt.mcgui.mcVersionSpinner
             android:id="@+id/mc_version_spinner"
             android:layout_width="0dp"
-            android:layout_height="@dimen/_32sdp"
+            android:layout_height="44dp"
             android:layout_weight="1"
-            android:background="@android:color/transparent"
+            android:background="@drawable/version_button_background"
             android:drawableEnd="@drawable/spinner_arrow"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp"
+            android:textColor="#3A2A00"
+            android:textStyle="bold"
             app:drawableEndPadding="@dimen/_1sdp"
             app:drawableEndSize="@dimen/_12sdp"
             app:drawableStartIntegerScaling="true"
@@ -201,21 +341,23 @@
 
         <ImageButton
             android:id="@+id/edit_profile_button"
-            android:layout_width="@dimen/_32sdp"
-            android:layout_height="@dimen/_32sdp"
-            android:layout_marginStart="@dimen/_4sdp"
-            android:layout_marginEnd="@dimen/_8sdp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
             android:background="?android:attr/selectableItemBackground"
             android:src="@drawable/ic_px_edit" />
 
         <com.kdt.mcgui.MineButton
             android:id="@+id/play_button"
             android:layout_width="0dp"
-            android:layout_height="@dimen/_32sdp"
+            android:layout_height="44dp"
             android:layout_weight="1"
             android:stateListAnimator="@animator/button_press_scale"
             android:text="@string/main_play"
-            android:textAllCaps="true" />
+            android:textAllCaps="true"
+            android:textColor="#0B2A16"
+            android:textStyle="bold" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
