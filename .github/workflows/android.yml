@@ -19,6 +19,11 @@ jobs:
         with:
           submodules: true
 
+      - name: Mogger branding (icons and app name)
+        run: |
+          pip install pillow
+          python3 scripts/gen_branding.py
+
       - name: Get LTW
         uses: dawidd6/action-download-artifact@v6
         continue-on-error: true
