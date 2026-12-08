@@ -72,8 +72,36 @@ public class LauncherActivity extends BaseActivity {
                 mAccountSpinnerView.setVisibility(current instanceof MainMenuFragment
                         ? View.VISIBLE : View.INVISIBLE);
             }
+            updateTopStrip(getSupportFragmentManager().findFragmentById(R.id.container_fragment));
         }
     };
+        /** Верхняя полоса с аккаунтом нужна только на главном экране */
+    private void updateTopStrip(Fragment current) {
+        boolean isMain = current instanceof MainMenuFragment;
+        boolean isLibrary = current instanceof InstanceLibraryFragment;
+
+        if (mAccountSpinnerView != null) {
+            mAccountSpinnerView.setVisibility(isMain ? View.VISIBLE : View.GONE);
+        }
+        // На экране "Мои сборки" есть своя кнопка "Лобби", поэтому кнопка настроек не нужна
+        mSettingsButton.setVisibility(isLibrary ? View.GONE : View.VISIBLE);
+
+        ConstraintLayout.LayoutParams lp = (ConstraintLayout.LayoutParams) mFragmentView.getLayoutParams();
+        if (isLibrary) {
+            // Без полосы: экран начинается от самого верха
+            lp.topToBottom = ConstraintLayout.LayoutParams.UNSET;
+            lp.topToTop = ConstraintLayout.LayoutParams.PARENT_ID;
+        } else {
+            // Главный экран: под карточкой аккаунта. Остальные: под кнопкой "домой"
+            int anchorId = R.id.setting_button;
+            if (isMain) {
+                anchorId = findViewById(R.id.nick_card) != null ? R.id.nick_card : R.id.account_spinner;
+            }
+            lp.topToTop = ConstraintLayout.LayoutParams.UNSET;
+            lp.topToBottom = anchorId;
+        }
+        mFragmentView.setLayoutParams(lp);
+    }
 
     /* Listener for the back button in settings */
     private final ExtraListener<String> mBackPreferenceListener = (key, value) -> {
