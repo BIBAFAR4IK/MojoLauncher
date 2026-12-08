@@ -6,16 +6,19 @@
     android:layout_height="match_parent"
     android:background="@android:color/transparent">
 
+    <!-- Кнопка аккаунта: компактная плашка справа, рядом с кнопкой настроек -->
     <com.kdt.mcgui.AccountSpinner
         android:id="@+id/account_spinner"
-        android:layout_width="match_parent"
+        android:layout_width="230dp"
         android:layout_height="@dimen/_42sdp"
-
-        android:dropDownWidth="wrap_content"
-        android:dropDownVerticalOffset="@dimen/_42sdp"
-
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="8dp"
+        android:dropDownHorizontalOffset="0dp"
+        android:dropDownVerticalOffset="@dimen/_46sdp"
+        android:dropDownWidth="230dp"
+        android:popupBackground="@drawable/account_panel_bg"
+        app:layout_constraintEnd_toStartOf="@+id/setting_button"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
         android:id="@+id/setting_button"
