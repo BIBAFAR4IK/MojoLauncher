@@ -36,6 +36,7 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+    private Button mPlayButton;
 
     public MainMenuFragment(){
         super(R.layout.fragment_launcher);
@@ -43,15 +44,9 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Button mPlayButton = view.findViewById(R.id.play_button);
+        mPlayButton = view.findViewById(R.id.play_button);
         mPlayButton.setBackgroundResource(R.drawable.play_button_background);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
-
-        // Редактор профиля: долгое нажатие на кнопку версии (кнопки-карандаша больше нет)
-        mVersionSpinner.setOnLongClickListener(v -> {
-            mVersionSpinner.openProfileEditor(requireActivity());
-            return true;
-        });
 
         mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
         View.OnClickListener soon = v -> Toast.makeText(requireContext(), "Скоро", Toast.LENGTH_SHORT).show();
@@ -67,6 +62,13 @@ public class MainMenuFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        // Сбрасываем "залипшее" состояние кнопки Играть после возврата с других экранов
+        if (mPlayButton != null) {
+            mPlayButton.setPressed(false);
+            mPlayButton.setEnabled(true);
+            mPlayButton.refreshDrawableState();
+            mPlayButton.jumpDrawablesToCurrentState();
+        }
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
     }
 }
