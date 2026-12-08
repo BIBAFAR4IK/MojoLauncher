@@ -7,21 +7,27 @@ import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
+import android.widget.EditText;
 
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
 import com.kdt.mcgui.ProgressLayout;
 
+import git.artdeell.mojo.extra.ExtraConstants;
+import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.fragments.ElyByLoginFragment;
-import git.artdeell.mojo.fragments.LocalLoginFragment;
 import git.artdeell.mojo.fragments.MicrosoftLoginFragment;
 
+import java.util.regex.Pattern;
+
 /**
- * Окно "Добавить аккаунт". Заменяет полноэкранный выбор способа входа:
- * сами способы входа не менялись, это те же экраны, что открывал SelectAuthFragment.
+ * Окно "Добавить аккаунт" поверх главного экрана.
+ * Страница 1: Лицензия (Microsoft), Офлайн, Ely.by. Страница 2: создание офлайн-аккаунта по нику.
  */
 public final class AddAccountDialog {
+    private static final Pattern NICK_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{3,16}$");
     private static Dialog sCurrent;
 
     private AddAccountDialog() {}
@@ -40,25 +46,50 @@ public final class AddAccountDialog {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_add_account);
 
-        View license = dialog.findViewById(R.id.add_account_license);
-        View offline = dialog.findViewById(R.id.add_account_offline);
-        View elyBy = dialog.findViewById(R.id.add_account_elyby);
-        View close = dialog.findViewById(R.id.add_account_close);
+        final View pageMethods = dialog.findViewById(R.id.page_methods);
+        final View pageOffline = dialog.findViewById(R.id.page_offline);
+        final EditText nick = dialog.findViewById(R.id.offline_nick);
 
-        // Лицензия = вход через Microsoft, Офлайн = локальный вход по нику
-        license.setOnClickListener(v -> launch(dialog, activity,
+        // Страница 1
+        dialog.findViewById(R.id.add_account_license).setOnClickListener(v -> launch(dialog, activity,
                 MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG));
-        offline.setOnClickListener(v -> launch(dialog, activity,
-                LocalLoginFragment.class, LocalLoginFragment.TAG));
-        elyBy.setOnClickListener(v -> launch(dialog, activity,
+        dialog.findViewById(R.id.add_account_elyby).setOnClickListener(v -> launch(dialog, activity,
                 ElyByLoginFragment.class, ElyByLoginFragment.TAG));
-        close.setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.add_account_offline).setOnClickListener(v -> {
+            pageMethods.setVisibility(View.GONE);
+            pageOffline.setVisibility(View.VISIBLE);
+            nick.requestFocus();
+        });
+        dialog.findViewById(R.id.add_account_close).setOnClickListener(v -> dialog.dismiss());
+
+        // Страница 2
+        dialog.findViewById(R.id.offline_back).setOnClickListener(v -> {
+            pageOffline.setVisibility(View.GONE);
+            pageMethods.setVisibility(View.VISIBLE);
+        });
+        dialog.findViewById(R.id.offline_close).setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.offline_create).setOnClickListener(v -> {
+            String name = nick.getText().toString();
+            if(!NICK_PATTERN.matcher(name).matches()) {
+                Tools.dialog(activity,
+                        activity.getString(R.string.local_login_bad_username_title),
+                        activity.getString(R.string.local_login_bad_username_text));
+                return;
+            }
+            if (!ProgressLayout.ensureNoOngoingTasks(activity, ProgressLayout.AUTHENTICATE)) return;
+            ExtraCore.setValue(ExtraConstants.MOJANG_LOGIN_TODO, new String[]{name, ""});
+            dialog.dismiss();
+        });
 
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
             window.setLayout((int) (metrics.widthPixels * 0.6f), ViewGroup.LayoutParams.WRAP_CONTENT);
+            // Не возвращаем системные панели, пока окно открыто
+            window.getDecorView().setSystemUiVisibility(
+                    activity.getWindow().getDecorView().getSystemUiVisibility());
         }
         dialog.show();
     }
