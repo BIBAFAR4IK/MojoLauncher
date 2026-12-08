@@ -22,10 +22,21 @@ import git.artdeell.mojo.fragments.MicrosoftLoginFragment;
  * сами способы входа не менялись, это те же экраны, что открывал SelectAuthFragment.
  */
 public final class AddAccountDialog {
+    private static Dialog sCurrent;
+
     private AddAccountDialog() {}
 
     public static void show(FragmentActivity activity) {
+        // The "add account" request can arrive twice in a row, so never stack two windows
+        if(sCurrent != null && sCurrent.isShowing() && sCurrent.getOwnerActivity() == activity) return;
+        if(activity.isFinishing() || activity.isDestroyed()) return;
+
         final Dialog dialog = new Dialog(activity);
+        dialog.setOwnerActivity(activity);
+        dialog.setOnDismissListener(d -> {
+            if(sCurrent == d) sCurrent = null;
+        });
+        sCurrent = dialog;
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_add_account);
 
