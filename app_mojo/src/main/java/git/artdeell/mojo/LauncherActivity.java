@@ -82,15 +82,15 @@ public class LauncherActivity extends BaseActivity {
     private void updateTopStrip(Fragment current) {
         boolean isMain = current instanceof MainMenuFragment;
         boolean isLibrary = current instanceof InstanceLibraryFragment;
+        boolean isSettings = current instanceof SettingsHostFragment;
 
         if (mAccountSpinnerView != null) {
             mAccountSpinnerView.setVisibility(isMain ? View.VISIBLE : View.GONE);
         }
         // На экране "Мои сборки" есть своя кнопка "Лобби", поэтому кнопка настроек не нужна
-        mSettingsButton.setVisibility(isLibrary ? View.GONE : View.VISIBLE);
-
+        mSettingsButton.setVisibility((isLibrary || isSettings) ? View.GONE : View.VISIBLE);
         ConstraintLayout.LayoutParams lp = (ConstraintLayout.LayoutParams) mFragmentView.getLayoutParams();
-        if (isLibrary) {
+        if (isLibrary || isSettings) {
             // Без полосы: экран начинается от самого верха
             lp.topToBottom = ConstraintLayout.LayoutParams.UNSET;
             lp.topToTop = ConstraintLayout.LayoutParams.PARENT_ID;
