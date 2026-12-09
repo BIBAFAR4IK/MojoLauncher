@@ -19,7 +19,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.64" />
+        app:layout_constraintGuide_percent="0.77" />
 
     <!-- Левая колонка: заглушки под будущий сервер -->
     <LinearLayout
@@ -134,15 +134,17 @@
         android:layout_marginTop="4dp"
         android:layout_marginEnd="12dp"
         android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@id/guide_right"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.35">
 
         <FrameLayout
             android:id="@+id/card_news"
             android:layout_width="match_parent"
-            android:layout_height="150dp"
-            android:layout_marginBottom="8dp"
+            android:layout_height="100dp"
+            android:layout_marginBottom="6dp"
             android:background="@drawable/pixel_panel"
             android:backgroundTint="#26314A"
             android:backgroundTintMode="multiply"
@@ -173,7 +175,7 @@
                     android:maxLines="2"
                     android:text="Здесь будут новости лаунчера."
                     android:textColor="#FFFFFF"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -181,9 +183,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:maxLines="2"
+                    android:maxLines="1"
                     android:textColor="#DDDDDD"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:visibility="gone" />
             </LinearLayout>
 
@@ -200,15 +202,15 @@
                 android:textColor="#FFD95A"
                 android:textSize="11sp"
                 android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/news_dots"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|end"
-                android:layout_margin="8dp"
-                android:orientation="horizontal" />
         </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/news_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginEnd="4dp"
+            android:orientation="horizontal" />
     </LinearLayout>
 
     <!-- Нижняя плашка: полупрозрачная, уходит за нижний край экрана -->
