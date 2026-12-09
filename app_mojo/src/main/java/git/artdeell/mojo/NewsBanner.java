@@ -70,7 +70,12 @@ public final class NewsBanner {
         mImage = root.findViewById(R.id.news_image);
         mTitle = root.findViewById(R.id.news_title);
         mText = root.findViewById(R.id.news_text);
-        mDots = root.findViewById(R.id.news_dots);
+        // Точки лежат под карточкой, рядом с ней в той же колонке
+        LinearLayout dots = root.findViewById(R.id.news_dots);
+        if (dots == null && root.getParent() instanceof View) {
+            dots = ((View) root.getParent()).findViewById(R.id.news_dots);
+        }
+        mDots = dots;
     }
 
     public static void attach(View cardRoot) {
@@ -204,6 +209,7 @@ public final class NewsBanner {
     }
 
     private void buildDots() {
+        if (mDots == null) return;
         mDots.removeAllViews();
         if (mItems.size() < 2) return;
         float d = mRoot.getResources().getDisplayMetrics().density;
@@ -228,8 +234,9 @@ public final class NewsBanner {
             mImage.setImageDrawable(null);
             mImage.setVisibility(View.INVISIBLE);
         }
+        if (mDots == null) return;
         for (int i = 0; i < mDots.getChildCount(); i++) {
             mDots.getChildAt(i).setBackgroundColor(i == index ? Color.WHITE : Color.parseColor("#80FFFFFF"));
         }
     }
-              }
+}
