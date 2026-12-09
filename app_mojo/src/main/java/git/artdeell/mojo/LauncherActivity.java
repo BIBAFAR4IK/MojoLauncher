@@ -67,7 +67,7 @@ public class LauncherActivity extends BaseActivity {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
-                    ? R.drawable.ic_px_sliders : R.drawable.ic_px_home));
+                    ? R.drawable.ic_px_gear: R.drawable.ic_px_home));
 
             // The account button is shown only on the main screen
             Fragment current = fm.findFragmentById(R.id.container_fragment);
