@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Окно "Новая сборка": название, версия игры, загрузчик, кнопка "Создать" -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/pixel_panel"
+    android:backgroundTint="#3A3B42"
+    android:backgroundTintMode="multiply"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/noto_sans_bold"
+        android:text="Новая сборка"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/noto_sans_bold"
+                android:letterSpacing="0.08"
+                android:text="НАЗВАНИЕ"
+                android:textColor="#A6A8B3"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/ni_name"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/ni_input_bg"
+                android:hint="Например, Выживание с друзьями"
+                android:imeOptions="flagNoExtractUi"
+                android:inputType="text"
+                android:maxLength="40"
+                android:maxLines="1"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#8A8C96"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/noto_sans_bold"
+                    android:letterSpacing="0.08"
+                    android:text="ВЕРСИЯ ИГРЫ"
+                    android:textColor="#A6A8B3"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/ni_selected"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/noto_sans_bold"
+                    android:text="—"
+                    android:textColor="#5CC84E"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/ni_search"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/ni_input_bg"
+                android:drawableStart="@drawable/ic_px_search"
+                android:drawablePadding="10dp"
+                android:hint="Найти версию"
+                android:imeOptions="flagNoExtractUi"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#8A8C96"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/noto_sans_bold"
+                    android:text="Снапшоты и старые"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+                <!-- Переключатель: тёмная плашка и квадратный ползунок -->
+                <FrameLayout
+                    android:id="@+id/ni_snap_toggle"
+                    android:layout_width="46dp"
+                    android:layout_height="26dp"
+                    android:background="@drawable/ni_input_bg">
+
+                    <View
+                        android:id="@+id/ni_snap_knob"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center_vertical|start"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="#C9C9CF" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <git.artdeell.mojo.FlowLayout
+                android:id="@+id/ni_versions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" />
+
+            <TextView
+                android:id="@+id/ni_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/noto_sans_bold"
+                android:text=""
+                android:textColor="#A6A8B3"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/ni_more"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/noto_sans_bold"
+                android:padding="10dp"
+                android:text="▾  Ещё"
+                android:textColor="#E6E7EC"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/noto_sans_bold"
+                android:letterSpacing="0.08"
+                android:text="ЗАГРУЗЧИК"
+                android:textColor="#A6A8B3"
+                android:textSize="12sp" />
+
+            <git.artdeell.mojo.FlowLayout
+                android:id="@+id/ni_loaders"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <Button
+                android:id="@+id/ni_create"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/play_button_background"
+                android:fontFamily="@font/noto_sans_bold"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:stateListAnimator="@animator/button_press_scale"
+                android:text="+  Создать"
+                android:textAllCaps="false"
+                android:textColor="#0B2A16"
+                android:textSize="17sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
