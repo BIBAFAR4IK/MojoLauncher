@@ -21,6 +21,19 @@
         android:orientation="vertical"
         app:layout_constraintGuide_percent="0.77" />
 
+    <!-- 3D-персонаж игрока по центру: рисуется под карточками и под нижней плашкой -->
+    <git.artdeell.mojo.SkinModelView
+        android:id="@+id/skin_model"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="-30dp"
+        app:layout_constraintBottom_toTopOf="@id/bottom_plate"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.40" />
+
     <!-- Левая колонка: заглушки под будущий сервер -->
     <LinearLayout
         android:layout_width="0dp"
