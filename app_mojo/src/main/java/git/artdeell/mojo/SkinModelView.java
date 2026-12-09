@@ -1,0 +1,422 @@
+package git.artdeell.mojo;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LightingColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.os.SystemClock;
+import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.View;
+
+import java.util.Arrays;
+import java.util.Comparator;
+
+/**
+ * 3D-модель игрока из скина (картинка 64x64). Рисуется обычным холстом, без OpenGL:
+ * каждая грань кубика это кусочек скина, который растягивается на нужный четырёхугольник.
+ * Крутится пальцем, в покое слегка покачивает руками и ногами.
+ */
+public class SkinModelView extends View {
+    // Грани кубика
+    private static final int FRONT = 0, BACK = 1, RIGHT = 2, LEFT = 3, TOP = 4, BOTTOM = 5;
+
+    /** Углы грани (левый верхний, правый верхний, левый нижний) как видно снаружи. 0 = минимум, 1 = максимум по оси */
+    private static final int[][][] CORNERS = {
+            /* FRONT  */ {{0, 1, 1}, {1, 1, 1}, {0, 0, 1}},
+            /* BACK   */ {{1, 1, 0}, {0, 1, 0}, {1, 0, 0}},
+            /* RIGHT  */ {{0, 1, 0}, {0, 1, 1}, {0, 0, 0}},
+            /* LEFT   */ {{1, 1, 1}, {1, 1, 0}, {1, 0, 1}},
+            /* TOP    */ {{0, 1, 0}, {1, 1, 0}, {0, 1, 1}},
+            /* BOTTOM */ {{0, 0, 1}, {1, 0, 1}, {0, 0, 0}},
+    };
+    private static final float[][] NORMALS = {
+            {0, 0, 1}, {0, 0, -1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}
+    };
+
+    private static final float PITCH = (float) Math.toRadians(8);
+    private static final float START_YAW = (float) Math.toRadians(-20);
+    private static final int SHADE_STEPS = 16;
+    // Направление света (уже нормализованное): сверху-слева-спереди
+    private static final float LIGHT_X = -0.30f, LIGHT_Y = 0.55f, LIGHT_Z = 0.78f;
+
+    /** Одна часть тела: внутренний слой и слой одежды поверх него */
+    private static final class Part {
+        float x0, y0, z0, x1, y1, z1;       // габариты кубика
+        float inflate;                      // насколько слой одежды больше кубика
+        float pivotX, pivotY, pivotZ;       // вокруг чего качается (плечо, бедро)
+        int swingSign;                      // 0 = не качается
+        Bitmap[] inner = new Bitmap[6];
+        Bitmap[] outer = new Bitmap[6];
+    }
+
+    private Part[] mParts;
+    private float mYaw = START_YAW;
+    private float mLastTouchX;
+    private boolean mDragging;
+    private boolean mAttached;
+
+    private final Paint mPaint = new Paint();
+    private final Matrix mMatrix = new Matrix();
+    private final LightingColorFilter[] mShadeFilters = new LightingColorFilter[SHADE_STEPS + 1];
+    private final float[] mSrc = new float[6];
+    private final float[] mDst = new float[6];
+    private final float[] mTmp = new float[3];
+
+    public SkinModelView(Context context) {
+        this(context, null);
+    }
+
+    public SkinModelView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        mPaint.setAntiAlias(false);
+        mPaint.setFilterBitmap(false); // пиксели остаются квадратными
+        for (int i = 0; i <= SHADE_STEPS; i++) {
+            int c = Math.round(255f * i / SHADE_STEPS);
+            mShadeFilters[i] = new LightingColorFilter(Color.rgb(c, c, c), 0);
+        }
+        setSkin(null);
+    }
+
+    // ------------------------------------------------------------------ скин
+
+    /**
+     * Задаёт скин. Принимает обычные скины 64x64, старые 64x32 и HD (128x128 и т.д.).
+     * null или неподходящая картинка: показываем запасной скин.
+     */
+    public void setSkin(Bitmap raw) {
+        Bitmap source = raw;
+        if (source == null || source.getWidth() < 64 || source.getWidth() % 64 != 0
+                || (source.getHeight() != source.getWidth() && source.getHeight() * 2 != source.getWidth())) {
+            source = createDefaultSkin();
+        }
+        final int s = source.getWidth() / 64;
+        Bitmap skin = normalize(source, s);
+        boolean slim = source.getHeight() == source.getWidth() && detectSlim(skin, s);
+        mParts = buildParts(skin, s, slim);
+        invalidate();
+    }
+
+    /** Приводит скин к формату 64x64: старые скины 64x32 достраиваются зеркальной левой рукой и ногой */
+    private static Bitmap normalize(Bitmap src, int s) {
+        Bitmap out = Bitmap.createBitmap(64 * s, 64 * s, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
+        Paint paint = new Paint();
+        paint.setFilterBitmap(false);
+        canvas.drawBitmap(src, 0, 0, paint);
+        if (src.getHeight() * 2 == src.getWidth()) {
+            mirrorBox(canvas, src, paint, s, 0, 16, 16, 48, 4, 12, 4);  // левая нога
+            mirrorBox(canvas, src, paint, s, 40, 16, 32, 48, 4, 12, 4); // левая рука
+        }
+        return out;
+    }
+
+    /** Копирует кубик из (su, sv) в (du, dv) зеркально: правая сторона становится левой и наоборот */
+    private static void mirrorBox(Canvas c, Bitmap src, Paint p, int s, int su, int sv, int du, int dv,
+                                  int w, int h, int d) {
+        int[][] srcRects = faceRects(su, sv, w, h, d);
+        int[][] dstRects = faceRects(du, dv, w, h, d);
+        int[] map = {FRONT, BACK, LEFT, RIGHT, TOP, BOTTOM}; // что откуда берём (право и лево меняются местами)
+        for (int face = 0; face < 6; face++) {
+            int[] from = srcRects[map[face]];
+            int[] to = dstRects[face];
+            Rect srcRect = new Rect(from[0] * s, from[1] * s, (from[0] + from[2]) * s, (from[1] + from[3]) * s);
+            c.save();
+            c.translate((to[0] + to[2]) * s, to[1] * s);
+            c.scale(-1, 1);
+            c.drawBitmap(src, srcRect, new Rect(0, 0, to[2] * s, to[3] * s), p);
+            c.restore();
+        }
+    }
+
+    /** Тонкие руки (3 пикселя) определяем по картинке: у них пустые полоски там, где у обычных рук есть пиксели */
+    private static boolean detectSlim(Bitmap skin, int s) {
+        return isEmpty(skin, s, 50, 16, 2, 4) && isEmpty(skin, s, 54, 20, 2, 12)
+                && isEmpty(skin, s, 42, 48, 2, 4) && isEmpty(skin, s, 46, 52, 2, 12);
+    }
+
+    private static boolean isEmpty(Bitmap bmp, int s, int x, int y, int w, int h) {
+        for (int py = y * s; py < (y + h) * s; py++) {
+            for (int px = x * s; px < (x + w) * s; px++) {
+                if (Color.alpha(bmp.getPixel(px, py)) != 0) return false;
+            }
+        }
+        return true;
+    }
+
+    /** Прямоугольники граней кубика в скине: {x, y, ширина, высота} в порядке FRONT, BACK, RIGHT, LEFT, TOP, BOTTOM */
+    private static int[][] faceRects(int u, int v, int w, int h, int d) {
+        return new int[][]{
+                {u + d, v + d, w, h},
+                {u + 2 * d + w, v + d, w, h},
+                {u, v + d, d, h},
+                {u + d + w, v + d, d, h},
+                {u + d, v, w, d},
+                {u + d + w, v, w, d},
+        };
+    }
+
+    private static Part makePart(Bitmap skin, int s, float[] box, float inflate, int u, int v, int ou, int ov,
+                                 int w, int h, int d, float px, float py, float pz, int swing) {
+        Part part = new Part();
+        part.x0 = box[0];
+        part.y0 = box[1];
+        part.z0 = box[2];
+        part.x1 = box[3];
+        part.y1 = box[4];
+        part.z1 = box[5];
+        part.inflate = inflate;
+        part.pivotX = px;
+        part.pivotY = py;
+        part.pivotZ = pz;
+        part.swingSign = swing;
+        int[][] innerRects = faceRects(u, v, w, h, d);
+        int[][] outerRects = faceRects(ou, ov, w, h, d);
+        for (int f = 0; f < 6; f++) {
+            part.inner[f] = cut(skin, s, innerRects[f], false);
+            part.outer[f] = cut(skin, s, outerRects[f], true);
+        }
+        return part;
+    }
+
+    /** Вырезает грань из скина. Для слоя одежды полностью прозрачные грани пропускаем (null) */
+    private static Bitmap cut(Bitmap skin, int s, int[] r, boolean skipIfEmpty) {
+        if (skipIfEmpty && isEmpty(skin, s, r[0], r[1], r[2], r[3])) return null;
+        return Bitmap.createBitmap(skin, r[0] * s, r[1] * s, r[2] * s, r[3] * s);
+    }
+
+    private static Part[] buildParts(Bitmap skin, int s, boolean slim) {
+        int aw = slim ? 3 : 4;
+        return new Part[]{
+                // голова
+                makePart(skin, s, new float[]{-4, 24, -4, 4, 32, 4}, 0.5f, 0, 0, 32, 0, 8, 8, 8, 0, 24, 0, 0),
+                // тело
+                makePart(skin, s, new float[]{-4, 12, -2, 4, 24, 2}, 0.25f, 16, 16, 16, 32, 8, 12, 4, 0, 18, 0, 0),
+                // правая рука (слева на экране, если смотреть спереди)
+                makePart(skin, s, new float[]{-4 - aw, 12, -2, -4, 24, 2}, 0.25f, 40, 16, 40, 32, aw, 12, 4,
+                        -4 - aw / 2f, 22, 0, 1),
+                // левая рука
+                makePart(skin, s, new float[]{4, 12, -2, 4 + aw, 24, 2}, 0.25f, 32, 48, 48, 48, aw, 12, 4,
+                        4 + aw / 2f, 22, 0, -1),
+                // правая нога
+                makePart(skin, s, new float[]{-4, 0, -2, 0, 12, 2}, 0.25f, 0, 16, 0, 32, 4, 12, 4, -2, 12, 0, -1),
+                // левая нога
+                makePart(skin, s, new float[]{0, 0, -2, 4, 12, 2}, 0.25f, 16, 48, 0, 48, 4, 12, 4, 2, 12, 0, 1),
+        };
+    }
+
+    // ------------------------------------------------------------------ запасной скин
+
+    /** Простой запасной скин: показываем, пока своего скина нет (например, у оффлайн-ника) */
+    private static Bitmap createDefaultSkin() {
+        final int skin = 0xFFC69C6D, hair = 0xFF4A3220, shirt = 0xFF2FA7A7, pants = 0xFF3D3D9A;
+        final int shoe = 0xFF55555F, white = 0xFFFFFFFF, pupil = 0xFF3B3B9B, mouth = 0xFF8A4B38;
+        Bitmap bmp = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        Paint p = new Paint();
+        p.setAntiAlias(false);
+        fillBox(c, p, 0, 0, 8, 8, 8, skin);
+        rect(c, p, 8, 0, 8, 8, hair);
+        rect(c, p, 24, 8, 8, 8, hair);
+        rect(c, p, 0, 8, 8, 3, hair);
+        rect(c, p, 16, 8, 8, 3, hair);
+        rect(c, p, 8, 8, 8, 2, hair);
+        rect(c, p, 9, 12, 2, 1, white);
+        rect(c, p, 13, 12, 2, 1, white);
+        rect(c, p, 10, 12, 1, 1, pupil);
+        rect(c, p, 13, 12, 1, 1, pupil);
+        rect(c, p, 11, 14, 2, 1, mouth);
+        fillBox(c, p, 16, 16, 8, 12, 4, shirt);
+        int[][] arms = {{40, 16}, {32, 48}};
+        for (int[] a : arms) {
+            fillBox(c, p, a[0], a[1], 4, 12, 4, skin);
+            rect(c, p, a[0] + 4, a[1], 4, 4, shirt);
+            rect(c, p, a[0], a[1] + 4, 16, 4, shirt);
+        }
+        int[][] legs = {{0, 16}, {16, 48}};
+        for (int[] l : legs) {
+            fillBox(c, p, l[0], l[1], 4, 12, 4, pants);
+            rect(c, p, l[0], l[1] + 14, 16, 2, shoe);
+        }
+        return bmp;
+    }
+
+    private static void rect(Canvas c, Paint p, int x, int y, int w, int h, int color) {
+        p.setColor(color);
+        c.drawRect(x, y, x + w, y + h, p);
+    }
+
+    private static void fillBox(Canvas c, Paint p, int u, int v, int w, int h, int d, int color) {
+        rect(c, p, u + d, v, w, d, color);          // верх
+        rect(c, p, u + d + w, v, w, d, color);      // низ
+        rect(c, p, u, v + d, 2 * d + 2 * w, h, color); // бока
+    }
+
+    // ------------------------------------------------------------------ управление
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mDragging = true;
+                mLastTouchX = event.getX();
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                if (mDragging) {
+                    float dx = event.getX() - mLastTouchX;
+                    mLastTouchX = event.getX();
+                    mYaw += (float) Math.toRadians(dx * 0.6f);
+                    invalidate();
+                }
+                return true;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                mDragging = false;
+                return true;
+            default:
+                return super.onTouchEvent(event);
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        mAttached = true;
+        postInvalidateOnAnimation();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        mAttached = false;
+        super.onDetachedFromWindow();
+    }
+
+    // ------------------------------------------------------------------ рисование
+
+    /** Поворачивает точку: сначала качание вокруг оси X в шарнире, потом поворот персонажа и наклон камеры */
+    private void transform(float[] p, Part part, float swing, boolean usePivot, float cosYaw, float sinYaw,
+                           float cosPitch, float sinPitch) {
+        float x = p[0], y = p[1], z = p[2];
+        if (swing != 0f) {
+            float py = usePivot ? part.pivotY : 0f;
+            float pz = usePivot ? part.pivotZ : 0f;
+            float dy = y - py, dz = z - pz;
+            float cs = (float) Math.cos(swing), sn = (float) Math.sin(swing);
+            y = py + dy * cs - dz * sn;
+            z = pz + dy * sn + dz * cs;
+        }
+        float x2 = x * cosYaw + z * sinYaw;
+        float z2 = -x * sinYaw + z * cosYaw;
+        float y3 = y * cosPitch - z2 * sinPitch;
+        float z3 = y * sinPitch + z2 * cosPitch;
+        p[0] = x2;
+        p[1] = y3;
+        p[2] = z3;
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        final Part[] parts = mParts;
+        final int width = getWidth(), height = getHeight();
+        if (parts == null || width == 0 || height == 0) return;
+
+        float t = SystemClock.uptimeMillis() / 1000f;
+        float swing = (float) Math.sin(t * 2.0) * 0.10f;
+
+        final float cosYaw = (float) Math.cos(mYaw), sinYaw = (float) Math.sin(mYaw);
+        final float cosPitch = (float) Math.cos(PITCH), sinPitch = (float) Math.sin(PITCH);
+        final float scale = Math.min(height * 0.98f / 33f, width * 0.98f / 18f);
+        final float cx = width / 2f, cy = height / 2f;
+
+        // Сортируем части от дальних к ближним, чтобы ближние рисовались поверх
+        final float[] depth = new float[parts.length];
+        Integer[] order = new Integer[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            Part part = parts[i];
+            mTmp[0] = (part.x0 + part.x1) / 2f;
+            mTmp[1] = (part.y0 + part.y1) / 2f;
+            mTmp[2] = (part.z0 + part.z1) / 2f;
+            transform(mTmp, part, part.swingSign * swing, true, cosYaw, sinYaw, cosPitch, sinPitch);
+            depth[i] = mTmp[2];
+            order[i] = i;
+        }
+        Arrays.sort(order, new Comparator<Integer>() {
+            @Override
+            public int compare(Integer a, Integer b) {
+                return Float.compare(depth[a], depth[b]);
+            }
+        });
+
+        for (int idx : order) {
+            Part part = parts[idx];
+            float partSwing = part.swingSign * swing;
+            drawLayer(canvas, part, part.inner, 0f, partSwing, cosYaw, sinYaw, cosPitch, sinPitch, scale, cx, cy);
+            drawLayer(canvas, part, part.outer, part.inflate, partSwing, cosYaw, sinYaw, cosPitch, sinPitch, scale, cx, cy);
+        }
+
+        if (mAttached) postInvalidateOnAnimation();
+    }
+
+    private void drawLayer(Canvas canvas, Part part, Bitmap[] faces, float inflate, float swing,
+                           float cosYaw, float sinYaw, float cosPitch, float sinPitch,
+                           float scale, float cx, float cy) {
+        final float bx0 = part.x0 - inflate, by0 = part.y0 - inflate, bz0 = part.z0 - inflate;
+        final float bx1 = part.x1 + inflate, by1 = part.y1 + inflate, bz1 = part.z1 + inflate;
+
+        for (int f = 0; f < 6; f++) {
+            Bitmap bmp = faces[f];
+            if (bmp == null) continue;
+
+            // Куда смотрит грань: рисуем только те, что повёрнуты к нам
+            mTmp[0] = NORMALS[f][0];
+            mTmp[1] = NORMALS[f][1];
+            mTmp[2] = NORMALS[f][2];
+            transform(mTmp, part, swing, false, cosYaw, sinYaw, cosPitch, sinPitch);
+            if (mTmp[2] <= 0.001f) continue;
+            float light = LIGHT_X * mTmp[0] + LIGHT_Y * mTmp[1] + LIGHT_Z * mTmp[2];
+            float brightness = 0.55f + 0.45f * Math.max(0f, light);
+
+            // Три угла грани на экране: левый верхний, правый верхний, левый нижний
+            for (int k = 0; k < 3; k++) {
+                int[] sel = CORNERS[f][k];
+                mTmp[0] = sel[0] == 0 ? bx0 : bx1;
+                mTmp[1] = sel[1] == 0 ? by0 : by1;
+                mTmp[2] = sel[2] == 0 ? bz0 : bz1;
+                transform(mTmp, part, swing, true, cosYaw, sinYaw, cosPitch, sinPitch);
+                mDst[k * 2] = cx + mTmp[0] * scale;
+                mDst[k * 2 + 1] = cy - (mTmp[1] - 16f) * scale;
+            }
+
+            // Чуть раздвигаем грань наружу, чтобы между соседними гранями не было тонких щелей
+            float midX = (mDst[2] + mDst[4]) / 2f, midY = (mDst[3] + mDst[5]) / 2f;
+            for (int k = 0; k < 3; k++) {
+                float dx = mDst[k * 2] - midX, dy = mDst[k * 2 + 1] - midY;
+                float len = (float) Math.sqrt(dx * dx + dy * dy);
+                if (len > 0.001f) {
+                    mDst[k * 2] += dx / len * 0.4f;
+                    mDst[k * 2 + 1] += dy / len * 0.4f;
+                }
+            }
+
+            int bw = bmp.getWidth(), bh = bmp.getHeight();
+            mSrc[0] = 0;
+            mSrc[1] = 0;
+            mSrc[2] = bw;
+            mSrc[3] = 0;
+            mSrc[4] = 0;
+            mSrc[5] = bh;
+            if (!mMatrix.setPolyToPoly(mSrc, 0, mDst, 0, 3)) continue;
+
+            int step = Math.min(SHADE_STEPS, Math.max(0, Math.round(brightness * SHADE_STEPS)));
+            mPaint.setColorFilter(mShadeFilters[step]);
+            canvas.drawBitmap(bmp, mMatrix, mPaint);
+        }
+    }
+        }
+                   
