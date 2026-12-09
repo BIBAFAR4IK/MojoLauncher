@@ -20,6 +20,7 @@ import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcVersionSpinner;
 
 import git.artdeell.mojo.CustomControlsActivity;
+import git.artdeell.mojo.NewsBanner;
 import git.artdeell.mojo.R;
 
 import git.artdeell.mojo.Tools;
@@ -44,6 +45,7 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        NewsBanner.attach(view.findViewById(R.id.card_news));
         mPlayButton = view.findViewById(R.id.play_button);
         mPlayButton.setBackgroundResource(R.drawable.play_button_background);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
