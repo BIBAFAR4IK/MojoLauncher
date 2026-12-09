@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import git.artdeell.mojo.MojoApplication;
+import git.artdeell.mojo.NewInstanceDialog;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.instances.DisplayInstance;
@@ -81,10 +82,9 @@ public class InstanceLibraryFragment extends Fragment {
         });
     }
 
-    /** Пока без своего окна: открываем уже существующий экран создания сборки */
+    /** Открываем окно "Новая сборка"; после создания обновляем список */
     private void openNewInstance() {
-        Tools.swapFragment(requireActivity(), ProfileTypeSelectFragment.class,
-                ProfileTypeSelectFragment.TAG, null);
+        NewInstanceDialog.show(requireActivity(), this::reload);
     }
 
     /** Кнопка "...": открываем существующий редактор этой сборки */
