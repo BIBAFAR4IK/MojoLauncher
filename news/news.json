@@ -1,19 +1,13 @@
 {
   "items": [
     {
-      "title": "Заголовок новости",
-      "text": "Короткий текст под заголовком",
-      "image": "news/news1.png",
-      "url": "",
-      "darkness": 70,
-      "color": "#FFFFFF",
-      "position": "bottom"
-    },
-    {
       "title": "",
       "text": "",
       "image": "news/news1.png",
-      "url": ""
+      "url": "",
+      "darkness": 0,
+      "color": "#FFFFFF",
+      "position": "bottom"
     }
   ]
 }
