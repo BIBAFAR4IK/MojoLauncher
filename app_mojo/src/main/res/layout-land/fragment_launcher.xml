@@ -21,13 +21,13 @@
         android:orientation="vertical"
         app:layout_constraintGuide_percent="0.77" />
 
-    <!-- 3D-персонаж игрока по центру: рисуется под карточками и под нижней плашкой -->
+    <!-- 3D-персонаж игрока по центру: стоит над нижней плашкой, не заходя за кнопки -->
     <git.artdeell.mojo.SkinModelView
         android:id="@+id/skin_model"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="4dp"
-        android:layout_marginBottom="-30dp"
+        android:layout_marginBottom="4dp"
         app:layout_constraintBottom_toTopOf="@id/bottom_plate"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
