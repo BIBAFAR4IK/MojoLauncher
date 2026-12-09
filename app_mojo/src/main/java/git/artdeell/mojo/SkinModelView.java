@@ -8,7 +8,6 @@ import android.graphics.LightingColorFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Rect;
-import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
@@ -19,7 +18,7 @@ import java.util.Comparator;
 /**
  * 3D-модель игрока из скина (картинка 64x64). Рисуется обычным холстом, без OpenGL:
  * каждая грань кубика это кусочек скина, который растягивается на нужный четырёхугольник.
- * Крутится пальцем, в покое слегка покачивает руками и ногами.
+ * Крутится пальцем. В покое стоит неподвижно.
  */
 public class SkinModelView extends View {
     // Грани кубика
@@ -58,7 +57,6 @@ public class SkinModelView extends View {
     private float mYaw = START_YAW;
     private float mLastTouchX;
     private boolean mDragging;
-    private boolean mAttached;
 
     private final Paint mPaint = new Paint();
     private final Matrix mMatrix = new Matrix();
@@ -283,19 +281,6 @@ public class SkinModelView extends View {
         }
     }
 
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        mAttached = true;
-        postInvalidateOnAnimation();
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        mAttached = false;
-        super.onDetachedFromWindow();
-    }
-
     // ------------------------------------------------------------------ рисование
 
     /** Поворачивает точку: сначала качание вокруг оси X в шарнире, потом поворот персонажа и наклон камеры */
@@ -326,8 +311,8 @@ public class SkinModelView extends View {
         final int width = getWidth(), height = getHeight();
         if (parts == null || width == 0 || height == 0) return;
 
-        float t = SystemClock.uptimeMillis() / 1000f;
-        float swing = (float) Math.sin(t * 2.0) * 0.10f;
+        // Поза: пока персонаж просто стоит. Если поставить число (в радианах), руки и ноги качнутся.
+        final float swing = 0f;
 
         final float cosYaw = (float) Math.cos(mYaw), sinYaw = (float) Math.sin(mYaw);
         final float cosPitch = (float) Math.cos(PITCH), sinPitch = (float) Math.sin(PITCH);
@@ -359,8 +344,6 @@ public class SkinModelView extends View {
             drawLayer(canvas, part, part.inner, 0f, partSwing, cosYaw, sinYaw, cosPitch, sinPitch, scale, cx, cy);
             drawLayer(canvas, part, part.outer, part.inflate, partSwing, cosYaw, sinYaw, cosPitch, sinPitch, scale, cx, cy);
         }
-
-        if (mAttached) postInvalidateOnAnimation();
     }
 
     private void drawLayer(Canvas canvas, Part part, Bitmap[] faces, float inflate, float swing,
@@ -418,5 +401,4 @@ public class SkinModelView extends View {
             canvas.drawBitmap(bmp, mMatrix, mPaint);
         }
     }
-        }
-                   
+}
