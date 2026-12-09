@@ -257,14 +257,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@android:color/transparent"
-                android:drawableEnd="@drawable/spinner_arrow"
                 android:gravity="center_vertical"
                 android:paddingStart="12dp"
                 android:paddingEnd="10dp"
                 android:textColor="#3A2A00"
                 android:textStyle="bold"
-                app:drawableEndPadding="@dimen/_1sdp"
-                app:drawableEndSize="@dimen/_12sdp"
                 app:drawableStartIntegerScaling="true"
                 app:drawableStartSize="@dimen/_36sdp" />
         </FrameLayout>
