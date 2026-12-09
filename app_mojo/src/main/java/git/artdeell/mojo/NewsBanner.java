@@ -8,8 +8,10 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -43,6 +45,12 @@ public final class NewsBanner {
         String text = "";
         String imagePath = "";
         String url = "";
+        /** Насколько тёмная полоска под текстом: 0 (нет полоски) ... 100 (чёрная). Было 70. */
+        int darkness = 70;
+        /** Цвет текста, например "#FFD95A". Пусто: как раньше (белый и светло-серый) */
+        String color = "";
+        /** Где стоит текст: "bottom" (снизу) или "top" (сверху) */
+        String position = "bottom";
         Bitmap bitmap;
     }
 
@@ -50,6 +58,8 @@ public final class NewsBanner {
     private final ImageView mImage;
     private final TextView mTitle;
     private final TextView mText;
+    /** Тёмная полоска под текстом (родитель заголовка) */
+    private final View mBar;
     private final LinearLayout mDots;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final List<Item> mItems = new ArrayList<>();
@@ -70,6 +80,7 @@ public final class NewsBanner {
         mImage = root.findViewById(R.id.news_image);
         mTitle = root.findViewById(R.id.news_title);
         mText = root.findViewById(R.id.news_text);
+        mBar = (View) mTitle.getParent();
         // Точки лежат под карточкой, рядом с ней в той же колонке
         LinearLayout dots = root.findViewById(R.id.news_dots);
         if (dots == null && root.getParent() instanceof View) {
@@ -135,9 +146,23 @@ public final class NewsBanner {
             item.text = str(o, "text");
             item.imagePath = str(o, "image");
             item.url = str(o, "url");
+            item.darkness = Math.max(0, Math.min(100, num(o, "darkness", 70)));
+            item.color = str(o, "color");
+            String position = str(o, "position").trim();
+            if (!position.isEmpty()) item.position = position;
             out.add(item);
         }
         return out;
+    }
+
+    private static int num(JsonObject o, String key, int fallback) {
+        JsonElement e = o.get(key);
+        if (e == null || e.isJsonNull()) return fallback;
+        try {
+            return e.getAsInt();
+        } catch (Exception ex) {
+            return fallback;
+        }
     }
 
     private static String str(JsonObject o, String key) {
@@ -221,12 +246,45 @@ public final class NewsBanner {
         }
     }
 
+    /** Настройки полоски с заголовком и текстом: тёмность, цвет текста, место. Надпись НОВОСТИ не трогаем. */
+    private void styleBar(Item item) {
+        int alpha = Math.round(item.darkness * 255f / 100f);
+        mBar.setBackgroundColor(Color.argb(alpha, 0, 0, 0));
+
+        int titleColor = Color.WHITE;
+        int textColor = Color.parseColor("#DDDDDD");
+        if (!item.color.trim().isEmpty()) {
+            try {
+                int custom = Color.parseColor(item.color.trim());
+                titleColor = custom;
+                textColor = custom;
+            } catch (IllegalArgumentException ignored) {
+                // непонятный цвет: оставляем обычные
+            }
+        }
+        mTitle.setTextColor(titleColor);
+        mText.setTextColor(textColor);
+
+        if (mBar.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mBar.getLayoutParams();
+            boolean top = "top".equalsIgnoreCase(item.position.trim());
+            lp.gravity = top ? Gravity.TOP : Gravity.BOTTOM;
+            // Сверху оставляем место под надпись НОВОСТИ, чтобы текст под ней не прятался
+            lp.topMargin = top ? (int) (22 * mRoot.getResources().getDisplayMetrics().density) : 0;
+            mBar.setLayoutParams(lp);
+        }
+    }
+
     private void show(int index) {
         mCurrent = index;
         Item item = mItems.get(index);
         mTitle.setText(item.title);
         mText.setText(item.text);
         mText.setVisibility(item.text.isEmpty() ? View.GONE : View.VISIBLE);
+        // Нет ни заголовка, ни текста: тёмную полоску не показываем
+        boolean hasText = !item.title.trim().isEmpty() || !item.text.trim().isEmpty();
+        mBar.setVisibility(hasText ? View.VISIBLE : View.GONE);
+        styleBar(item);
         if (item.bitmap != null) {
             mImage.setImageBitmap(item.bitmap);
             mImage.setVisibility(View.VISIBLE);
