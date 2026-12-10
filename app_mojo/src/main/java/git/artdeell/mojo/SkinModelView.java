@@ -459,3 +459,10 @@ public class SkinModelView extends View {
             mSrc[4] = 0;
             mSrc[5] = bh;
             if (!mMatrix.setPolyToPoly(mSrc, 0, mD
+                                                   
+            int step = Math.min(SHADE_STEPS, Math.max(0, Math.round(brightness * SHADE_STEPS)));
+            mPaint.setColorFilter(mShadeFilters[step]);
+            canvas.drawBitmap(bmp, mMatrix, mPaint);
+        }
+    }
+}
