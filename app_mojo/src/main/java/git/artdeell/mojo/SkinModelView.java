@@ -458,7 +458,7 @@ public class SkinModelView extends View {
             mSrc[3] = 0;
             mSrc[4] = 0;
             mSrc[5] = bh;
-            if (!mMatrix.setPolyToPoly(mSrc, 0, mD
+            if (!mMatrix.setPolyToPoly(mSrc, 0, mDst, 0, 3)) continue;
                                                    
             int step = Math.min(SHADE_STEPS, Math.max(0, Math.round(brightness * SHADE_STEPS)));
             mPaint.setColorFilter(mShadeFilters[step]);
