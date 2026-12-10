@@ -1,5 +1,6 @@
 package git.artdeell.mojo;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -11,6 +12,7 @@ import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -18,7 +20,7 @@ import java.util.Comparator;
 /**
  * 3D-модель игрока из скина (картинка 64x64). Рисуется обычным холстом, без OpenGL:
  * каждая грань кубика это кусочек скина, который растягивается на нужный четырёхугольник.
- * Крутится пальцем. В покое стоит неподвижно.
+ * Крутится пальцем. Если её не трогать 2 секунды, плавно возвращается в исходное положение.
  */
 public class SkinModelView extends View {
     // Грани кубика
@@ -38,7 +40,12 @@ public class SkinModelView extends View {
     };
 
     private static final float PITCH = (float) Math.toRadians(8);
-    private static final float START_YAW = (float) Math.toRadians(-20);
+    /** Исходное положение: слегка повёрнута, виден левый бок. Сюда модель возвращается после вращения. */
+    private static final float START_YAW = (float) Math.toRadians(-28);
+    /** Сколько ждём после того, как отпустили палец, прежде чем вернуть модель */
+    private static final long RETURN_DELAY_MS = 2000;
+    /** За сколько модель плавно возвращается назад */
+    private static final long RETURN_DURATION_MS = 500;
     private static final int SHADE_STEPS = 16;
     // Направление света (уже нормализованное): сверху-слева-спереди
     private static final float LIGHT_X = -0.30f, LIGHT_Y = 0.55f, LIGHT_Z = 0.78f;
@@ -57,6 +64,13 @@ public class SkinModelView extends View {
     private float mYaw = START_YAW;
     private float mLastTouchX;
     private boolean mDragging;
+    private ValueAnimator mReturnAnimator;
+    private final Runnable mReturnRunnable = new Runnable() {
+        @Override
+        public void run() {
+            startReturn();
+        }
+    };
 
     private final Paint mPaint = new Paint();
     private final Matrix mMatrix = new Matrix();
@@ -260,6 +274,7 @@ public class SkinModelView extends View {
     public boolean onTouchEvent(MotionEvent event) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                cancelReturn();
                 mDragging = true;
                 mLastTouchX = event.getX();
                 if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
@@ -275,10 +290,59 @@ public class SkinModelView extends View {
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 mDragging = false;
+                scheduleReturn();
                 return true;
             default:
                 return super.onTouchEvent(event);
         }
+    }
+
+    // ------------------------------------------------------------------ возврат в исходное положение
+
+    /** Останавливает ожидание и возврат (например, когда модель снова взяли пальцем) */
+    private void cancelReturn() {
+        removeCallbacks(mReturnRunnable);
+        if (mReturnAnimator != null) {
+            mReturnAnimator.cancel();
+            mReturnAnimator = null;
+        }
+    }
+
+    /** Запускает отсчёт: через 2 секунды после того, как отпустили палец, модель вернётся */
+    private void scheduleReturn() {
+        removeCallbacks(mReturnRunnable);
+        postDelayed(mReturnRunnable, RETURN_DELAY_MS);
+    }
+
+    /** Плавно поворачивает модель в исходное положение по короткому пути */
+    private void startReturn() {
+        final float twoPi = (float) (Math.PI * 2);
+        float diff = START_YAW - mYaw;
+        diff -= twoPi * Math.round(diff / twoPi); // короткий путь: не больше пол-оборота
+        if (Math.abs(diff) < 0.001f) {
+            mYaw = START_YAW;
+            invalidate();
+            return;
+        }
+        final float from = mYaw;
+        final float delta = diff;
+        mReturnAnimator = ValueAnimator.ofFloat(0f, 1f);
+        mReturnAnimator.setDuration(RETURN_DURATION_MS);
+        mReturnAnimator.setInterpolator(new DecelerateInterpolator());
+        mReturnAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                mYaw = from + delta * (float) animation.getAnimatedValue();
+                invalidate();
+            }
+        });
+        mReturnAnimator.start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        cancelReturn();
+        super.onDetachedFromWindow();
     }
 
     // ------------------------------------------------------------------ рисование
@@ -394,11 +458,4 @@ public class SkinModelView extends View {
             mSrc[3] = 0;
             mSrc[4] = 0;
             mSrc[5] = bh;
-            if (!mMatrix.setPolyToPoly(mSrc, 0, mDst, 0, 3)) continue;
-
-            int step = Math.min(SHADE_STEPS, Math.max(0, Math.round(brightness * SHADE_STEPS)));
-            mPaint.setColorFilter(mShadeFilters[step]);
-            canvas.drawBitmap(bmp, mMatrix, mPaint);
-        }
-    }
-}
+            if (!mMatrix.setPolyToPoly(mSrc, 0, mD
