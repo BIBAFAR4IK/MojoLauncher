@@ -8,6 +8,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -35,7 +36,6 @@ import git.artdeell.mojo.authenticator.AuthType;
 import git.artdeell.mojo.authenticator.BackgroundLogin;
 import git.artdeell.mojo.authenticator.accounts.Accounts;
 import git.artdeell.mojo.authenticator.accounts.Account;
-import git.artdeell.mojo.authenticator.accounts.SkinHeadRenderer;
 import git.artdeell.mojo.authenticator.listener.LoginListener;
 import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
@@ -269,8 +269,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     }
 
     private class Adapter extends ArrayAdapter<Account> {
-        // Heads of the accounts. Offline accounts have no saved head, so it is cut from the full skin
-        // (the same skin the 3D model on the main screen uses)
+        // Flat faces of the accounts, cut from the full skin (the same skin the 3D model on the main screen uses)
         private final HashMap<String, BitmapDrawable> mHeads = new HashMap<>();
         private final HashSet<String> mHeadRequested = new HashSet<>();
         private final LayoutInflater mInflater;
@@ -372,11 +371,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
             BitmapDrawable head = mHeads.get(key);
             if(head != null) return head;
 
-            // 1. the head the launcher already saved for this account
-            Bitmap face = account.getSkinFace();
-            if(face != null) return putHead(key, face);
-
-            // 2. no saved head: load the skin in the background, the head appears when it is ready
+            // The face appears as soon as the skin is loaded (it is saved, so next time it is instant)
             requestHead(account, key);
             return null;
         }
@@ -391,15 +386,31 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         private void requestHead(Account account, String key) {
             if(!mHeadRequested.add(key)) return;
             PlayerSkinLoader.load(account, skin -> {
-                if(skin == null) return;
-                Bitmap head = new SkinHeadRenderer().render(100, skin);
-                skin.recycle();
-                if(head == null) return;
+                Bitmap face = skin != null ? makeFlatFace(skin) : null;
+                if(skin != null) skin.recycle();
+                // No skin anywhere: fall back to the head the launcher saved earlier, if there is one
+                if(face == null) face = account.getSkinFace();
+                if(face == null) return;
+                final Bitmap result = face;
                 Tools.runOnUiThread(() -> {
-                    putHead(key, head);
+                    putHead(key, result);
                     notifyDataSetChanged();
                 });
             });
+        }
+
+        /* Flat face: the front of the head plus the hat layer on top, like in the game */
+        @Nullable
+        private Bitmap makeFlatFace(Bitmap skin) {
+            int scale = skin.getWidth() / 64; // HD skins are 128, 256...
+            if(scale < 1) return null;
+            int size = 8 * scale;
+            Bitmap face = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(face);
+            Rect target = new Rect(0, 0, size, size);
+            canvas.drawBitmap(skin, new Rect(8 * scale, 8 * scale, 16 * scale, 16 * scale), target, null);
+            canvas.drawBitmap(skin, new Rect(40 * scale, 8 * scale, 48 * scale, 16 * scale), target, null);
+            return face;
         }
 
         private String getTypeLabel(Account account) {
