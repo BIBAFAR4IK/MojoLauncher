@@ -1,5 +1,7 @@
 package git.artdeell.mojo;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -9,6 +11,7 @@ import android.graphics.LightingColorFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Rect;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
@@ -16,11 +19,13 @@ import android.view.animation.DecelerateInterpolator;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Random;
 
 /**
  * 3D-модель игрока из скина (картинка 64x64). Рисуется обычным холстом, без OpenGL:
  * каждая грань кубика это кусочек скина, который растягивается на нужный четырёхугольник.
  * Крутится пальцем. Если её не трогать 2 секунды, плавно возвращается в исходное положение.
+ * Раз в несколько секунд сама играет случайную анимацию: жест или танец.
  */
 public class SkinModelView extends View {
     // Грани кубика
@@ -46,6 +51,19 @@ public class SkinModelView extends View {
     private static final long RETURN_DELAY_MS = 2000;
     /** За сколько модель плавно возвращается назад */
     private static final long RETURN_DURATION_MS = 500;
+
+    // Номера частей тела (в том же порядке, как они создаются в buildParts)
+    private static final int HEAD = 0, BODY = 1, R_ARM = 2, L_ARM = 3, R_LEG = 4, L_LEG = 5;
+    private static final float BODY_PIVOT_Y = 18f;
+
+    // Анимации
+    private static final int ANIM_SIX_SEVEN = 0, ANIM_WAVE = 1, ANIM_DAB = 2, ANIM_FLOSS = 3, ANIM_SPIN_JUMP = 4;
+    /** Сколько секунд длится каждая анимация (в том же порядке, как номера выше) */
+    private static final float[] ANIM_DURATIONS = {3.0f, 2.8f, 2.2f, 3.2f, 1.7f};
+    /** Пауза между анимациями: столько модель стоит спокойно */
+    private static final long ANIM_INTERVAL_MS = 5000;
+    /** Какие анимации играть. Чтобы выключить какую-то, просто убери её из списка. */
+    private static final int[] ANIM_ENABLED = {ANIM_SIX_SEVEN, ANIM_WAVE, ANIM_DAB, ANIM_FLOSS, ANIM_SPIN_JUMP};
     private static final int SHADE_STEPS = 16;
     // Направление света (уже нормализованное): сверху-слева-спереди
     private static final float LIGHT_X = -0.30f, LIGHT_Y = 0.55f, LIGHT_Z = 0.78f;
@@ -56,6 +74,8 @@ public class SkinModelView extends View {
         float inflate;                      // насколько слой одежды больше кубика
         float pivotX, pivotY, pivotZ;       // вокруг чего качается (плечо, бедро)
         int swingSign;                      // 0 = не качается
+        int index;                          // номер части: HEAD, BODY, R_ARM ...
+        boolean followsBody;                // двигается вместе с корпусом (голова и руки)
         Bitmap[] inner = new Bitmap[6];
         Bitmap[] outer = new Bitmap[6];
     }
@@ -65,6 +85,27 @@ public class SkinModelView extends View {
     private float mLastTouchX;
     private boolean mDragging;
     private ValueAnimator mReturnAnimator;
+
+    // Поза из анимации: поворот каждой части вокруг сустава {вперёд-назад, вбок-вращение, наклон}, подъём вверх, поворот всего тела
+    private final float[][] mPartRot = new float[6][3];
+    private float mOffsetY;
+    private float mAnimYaw;
+    private int mCurrentAnim = -1;
+    private int mLastAnim = -1;
+    private long mAnimStartMs;
+    private final Random mRandom = new Random();
+    private final Runnable mNextAnimRunnable = new Runnable() {
+        @Override
+        public void run() {
+            startNextAnimation();
+        }
+    };
+    private final Runnable mFrameRunnable = new Runnable() {
+        @Override
+        public void run() {
+            stepAnimation();
+        }
+    };
     private final Runnable mReturnRunnable = new Runnable() {
         @Override
         public void run() {
@@ -203,7 +244,7 @@ public class SkinModelView extends View {
 
     private static Part[] buildParts(Bitmap skin, int s, boolean slim) {
         int aw = slim ? 3 : 4;
-        return new Part[]{
+        Part[] parts = new Part[]{
                 // голова
                 makePart(skin, s, new float[]{-4, 24, -4, 4, 32, 4}, 0.5f, 0, 0, 32, 0, 8, 8, 8, 0, 24, 0, 0),
                 // тело
@@ -219,6 +260,11 @@ public class SkinModelView extends View {
                 // левая нога
                 makePart(skin, s, new float[]{0, 0, -2, 4, 12, 2}, 0.25f, 16, 48, 0, 48, 4, 12, 4, 2, 12, 0, 1),
         };
+        for (int i = 0; i < parts.length; i++) {
+            parts[i].index = i;
+            parts[i].followsBody = (i == HEAD || i == R_ARM || i == L_ARM);
+        }
+        return parts;
     }
 
     // ------------------------------------------------------------------ запасной скин
@@ -275,6 +321,8 @@ public class SkinModelView extends View {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 cancelReturn();
+                removeCallbacks(mNextAnimRunnable);
+                stopAnimation();
                 mDragging = true;
                 mLastTouchX = event.getX();
                 if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
@@ -302,10 +350,9 @@ public class SkinModelView extends View {
     /** Останавливает ожидание и возврат (например, когда модель снова взяли пальцем) */
     private void cancelReturn() {
         removeCallbacks(mReturnRunnable);
-        if (mReturnAnimator != null) {
-            mReturnAnimator.cancel();
-            mReturnAnimator = null;
-        }
+        ValueAnimator running = mReturnAnimator;
+        mReturnAnimator = null;
+        if (running != null) running.cancel();
     }
 
     /** Запускает отсчёт: через 2 секунды после того, как отпустили палец, модель вернётся */
@@ -322,6 +369,7 @@ public class SkinModelView extends View {
         if (Math.abs(diff) < 0.001f) {
             mYaw = START_YAW;
             invalidate();
+            scheduleNextAnim();
             return;
         }
         final float from = mYaw;
@@ -336,29 +384,228 @@ public class SkinModelView extends View {
                 invalidate();
             }
         });
-        mReturnAnimator.start();
+        final ValueAnimator animator = mReturnAnimator;
+        animator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                // Модель вернулась на место: можно снова играть анимации
+                if (animator == mReturnAnimator) {
+                    mReturnAnimator = null;
+                    scheduleNextAnim();
+                }
+            }
+        });
+        animator.start();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        scheduleNextAnim();
     }
 
     @Override
     protected void onDetachedFromWindow() {
         cancelReturn();
+        removeCallbacks(mNextAnimRunnable);
+        stopAnimation();
         super.onDetachedFromWindow();
+    }
+
+    // ------------------------------------------------------------------ анимации
+
+    /** Запускает отсчёт до следующей анимации */
+    private void scheduleNextAnim() {
+        removeCallbacks(mNextAnimRunnable);
+        if (ANIM_ENABLED.length == 0) return;
+        postDelayed(mNextAnimRunnable, ANIM_INTERVAL_MS);
+    }
+
+    /** Стоит ли модель в исходном положении (после вращения пальцем она туда возвращается) */
+    private boolean isAtStart() {
+        final float twoPi = (float) (Math.PI * 2);
+        float diff = START_YAW - mYaw;
+        diff -= twoPi * Math.round(diff / twoPi);
+        return Math.abs(diff) < 0.03f;
+    }
+
+    private void startNextAnimation() {
+        if (!isAttachedToWindow() || mParts == null || ANIM_ENABLED.length == 0) return;
+        // Пока модель трогают или она возвращается на место, не мешаем: попробуем чуть позже
+        if (mDragging || mReturnAnimator != null || !isAtStart()) {
+            postDelayed(mNextAnimRunnable, 500);
+            return;
+        }
+        int pick;
+        if (ANIM_ENABLED.length == 1) {
+            pick = ANIM_ENABLED[0];
+        } else {
+            do {
+                pick = ANIM_ENABLED[mRandom.nextInt(ANIM_ENABLED.length)];
+            } while (pick == mLastAnim); // две одинаковые подряд не играем
+        }
+        mCurrentAnim = pick;
+        mLastAnim = pick;
+        mAnimStartMs = SystemClock.uptimeMillis();
+        stepAnimation();
+    }
+
+    /** Один кадр анимации */
+    private void stepAnimation() {
+        if (mCurrentAnim < 0) return;
+        float t = (SystemClock.uptimeMillis() - mAnimStartMs) / 1000f;
+        float duration = ANIM_DURATIONS[mCurrentAnim];
+        if (t >= duration) {
+            stopAnimation();
+            scheduleNextAnim();
+            return;
+        }
+        computePose(mCurrentAnim, t, duration);
+        invalidate();
+        postOnAnimation(mFrameRunnable);
+    }
+
+    /** Останавливает анимацию и ставит модель в обычную позу */
+    private void stopAnimation() {
+        removeCallbacks(mFrameRunnable);
+        mCurrentAnim = -1;
+        resetPose();
+        invalidate();
+    }
+
+    private void resetPose() {
+        for (float[] r : mPartRot) {
+            r[0] = 0f;
+            r[1] = 0f;
+            r[2] = 0f;
+        }
+        mOffsetY = 0f;
+        mAnimYaw = 0f;
+    }
+
+    private static float smooth(float x) {
+        x = Math.max(0f, Math.min(1f, x));
+        return x * x * (3f - 2f * x);
+    }
+
+    private static float deg(float degrees) {
+        return (float) Math.toRadians(degrees);
+    }
+
+    /**
+     * Считает позу в момент t (секунды). Все углы в градусах, потом переводятся в радианы.
+     * Поворот части: [0] вперёд-назад (минус = вперёд), [1] вокруг вертикали, [2] вбок
+     * (у правой руки минус = в сторону, у левой плюс = в сторону).
+     */
+    private void computePose(int anim, float t, float duration) {
+        resetPose();
+        // Плавно входим в позу и плавно из неё выходим
+        final float e = smooth(t / 0.25f) * smooth((duration - t) / 0.25f);
+        final float twoPi = (float) (Math.PI * 2);
+        switch (anim) {
+            case ANIM_SIX_SEVEN: {
+                // Обе руки вперёд, по очереди вверх-вниз: "шесть-семь"
+                float w = twoPi * 2.0f;
+                float s = (float) Math.sin(w * t);
+                mPartRot[L_ARM][0] = -(deg(78) + deg(24) * s) * e;
+                mPartRot[R_ARM][0] = -(deg(78) - deg(24) * s) * e;
+                mPartRot[HEAD][0] = deg(5) * (float) Math.sin(2 * w * t) * e;
+                mOffsetY = -0.25f * (1f - (float) Math.cos(2 * w * t)) / 2f * e;
+                break;
+            }
+            case ANIM_WAVE: {
+                // Приветствие: правая рука вверх, машет
+                float sw = (float) Math.sin(twoPi * 3f * t);
+                mPartRot[R_ARM][2] = -(deg(148) + deg(14) * sw) * e;
+                mPartRot[HEAD][2] = deg(6) * e;
+                break;
+            }
+            case ANIM_DAB: {
+                // Дэб: голова вниз и в сторону, одна рука к лицу, другая вверх по диагонали
+                mPartRot[R_ARM][0] = -deg(118) * e;
+                mPartRot[R_ARM][1] = deg(52) * e;
+                mPartRot[L_ARM][2] = deg(138) * e;
+                mPartRot[L_ARM][0] = -deg(8) * e;
+                mPartRot[HEAD][0] = deg(38) * e;
+                mPartRot[HEAD][1] = -deg(28) * e;
+                break;
+            }
+            case ANIM_FLOSS: {
+                // Флосс: руки качаются в одну сторону, бёдра в другую
+                float w = twoPi * 2.2f;
+                float s = (float) Math.sin(w * t);
+                mPartRot[R_ARM][0] = -deg(55) * e;
+                mPartRot[L_ARM][0] = -deg(55) * e;
+                mPartRot[R_ARM][1] = deg(60) * s * e;
+                mPartRot[L_ARM][1] = deg(60) * s * e;
+                mPartRot[BODY][1] = -deg(20) * s * e;
+                mPartRot[R_LEG][1] = -deg(20) * s * e;
+                mPartRot[L_LEG][1] = -deg(20) * s * e;
+                mPartRot[HEAD][1] = deg(20) * s * e; // голова остаётся смотреть вперёд
+                mOffsetY = -0.3f * (1f - (float) Math.cos(2 * w * t)) / 2f * e;
+                break;
+            }
+            case ANIM_SPIN_JUMP: {
+                // Прыжок с оборотом и поднятыми руками
+                float u = t / duration;
+                float jump = (float) Math.sin(Math.PI * u);
+                mOffsetY = 4.5f * jump;
+                mAnimYaw = twoPi * smooth(u);
+                mPartRot[R_ARM][2] = -deg(155) * jump;
+                mPartRot[L_ARM][2] = deg(155) * jump;
+                mPartRot[R_LEG][0] = -deg(25) * jump;
+                mPartRot[L_LEG][0] = -deg(25) * jump;
+                break;
+            }
+            default:
+                break;
+        }
     }
 
     // ------------------------------------------------------------------ рисование
 
-    /** Поворачивает точку: сначала качание вокруг оси X в шарнире, потом поворот персонажа и наклон камеры */
-    private void transform(float[] p, Part part, float swing, boolean usePivot, float cosYaw, float sinYaw,
-                           float cosPitch, float sinPitch) {
-        float x = p[0], y = p[1], z = p[2];
-        if (swing != 0f) {
-            float py = usePivot ? part.pivotY : 0f;
-            float pz = usePivot ? part.pivotZ : 0f;
-            float dy = y - py, dz = z - pz;
-            float cs = (float) Math.cos(swing), sn = (float) Math.sin(swing);
-            y = py + dy * cs - dz * sn;
-            z = pz + dy * sn + dz * cs;
+    /** Поворачивает точку (или направление) вокруг точки (px, py, pz): сначала вбок, потом вперёд-назад, потом вокруг вертикали */
+    private static void rotateAround(float[] p, float px, float py, float pz, float rx, float ry, float rz) {
+        if (rx == 0f && ry == 0f && rz == 0f) return;
+        float x = p[0] - px, y = p[1] - py, z = p[2] - pz;
+        if (rz != 0f) {
+            float c = (float) Math.cos(rz), sn = (float) Math.sin(rz);
+            float nx = x * c - y * sn;
+            float ny = x * sn + y * c;
+            x = nx;
+            y = ny;
         }
+        if (rx != 0f) {
+            float c = (float) Math.cos(rx), sn = (float) Math.sin(rx);
+            float ny = y * c - z * sn;
+            float nz = y * sn + z * c;
+            y = ny;
+            z = nz;
+        }
+        if (ry != 0f) {
+            float c = (float) Math.cos(ry), sn = (float) Math.sin(ry);
+            float nx = x * c + z * sn;
+            float nz = -x * sn + z * c;
+            x = nx;
+            z = nz;
+        }
+        p[0] = x + px;
+        p[1] = y + py;
+        p[2] = z + pz;
+    }
+
+    /** Ставит точку на место: поза части тела, поза корпуса, подъём, потом поворот персонажа и наклон камеры */
+    private void transform(float[] p, Part part, boolean usePivot, float cosYaw, float sinYaw,
+                           float cosPitch, float sinPitch) {
+        float[] rot = mPartRot[part.index];
+        rotateAround(p, usePivot ? part.pivotX : 0f, usePivot ? part.pivotY : 0f, usePivot ? part.pivotZ : 0f,
+                rot[0], rot[1], rot[2]);
+        if (part.followsBody) {
+            float[] body = mPartRot[BODY];
+            rotateAround(p, 0f, usePivot ? BODY_PIVOT_Y : 0f, 0f, body[0], body[1], body[2]);
+        }
+        if (usePivot) p[1] += mOffsetY;
+        float x = p[0], y = p[1], z = p[2];
         float x2 = x * cosYaw + z * sinYaw;
         float z2 = -x * sinYaw + z * cosYaw;
         float y3 = y * cosPitch - z2 * sinPitch;
@@ -375,10 +622,8 @@ public class SkinModelView extends View {
         final int width = getWidth(), height = getHeight();
         if (parts == null || width == 0 || height == 0) return;
 
-        // Поза: пока персонаж просто стоит. Если поставить число (в радианах), руки и ноги качнутся.
-        final float swing = 0f;
-
-        final float cosYaw = (float) Math.cos(mYaw), sinYaw = (float) Math.sin(mYaw);
+        final float yaw = mYaw + mAnimYaw;
+        final float cosYaw = (float) Math.cos(yaw), sinYaw = (float) Math.sin(yaw);
         final float cosPitch = (float) Math.cos(PITCH), sinPitch = (float) Math.sin(PITCH);
         final float scale = Math.min(height * 0.98f / 33f, width * 0.98f / 18f);
         final float cx = width / 2f, cy = height / 2f;
@@ -391,7 +636,7 @@ public class SkinModelView extends View {
             mTmp[0] = (part.x0 + part.x1) / 2f;
             mTmp[1] = (part.y0 + part.y1) / 2f;
             mTmp[2] = (part.z0 + part.z1) / 2f;
-            transform(mTmp, part, part.swingSign * swing, true, cosYaw, sinYaw, cosPitch, sinPitch);
+            transform(mTmp, part, true, cosYaw, sinYaw, cosPitch, sinPitch);
             depth[i] = mTmp[2];
             order[i] = i;
         }
@@ -404,13 +649,12 @@ public class SkinModelView extends View {
 
         for (int idx : order) {
             Part part = parts[idx];
-            float partSwing = part.swingSign * swing;
-            drawLayer(canvas, part, part.inner, 0f, partSwing, cosYaw, sinYaw, cosPitch, sinPitch, scale, cx, cy);
-            drawLayer(canvas, part, part.outer, part.inflate, partSwing, cosYaw, sinYaw, cosPitch, sinPitch, scale, cx, cy);
+            drawLayer(canvas, part, part.inner, 0f, cosYaw, sinYaw, cosPitch, sinPitch, scale, cx, cy);
+            drawLayer(canvas, part, part.outer, part.inflate, cosYaw, sinYaw, cosPitch, sinPitch, scale, cx, cy);
         }
     }
 
-    private void drawLayer(Canvas canvas, Part part, Bitmap[] faces, float inflate, float swing,
+    private void drawLayer(Canvas canvas, Part part, Bitmap[] faces, float inflate,
                            float cosYaw, float sinYaw, float cosPitch, float sinPitch,
                            float scale, float cx, float cy) {
         final float bx0 = part.x0 - inflate, by0 = part.y0 - inflate, bz0 = part.z0 - inflate;
@@ -424,7 +668,7 @@ public class SkinModelView extends View {
             mTmp[0] = NORMALS[f][0];
             mTmp[1] = NORMALS[f][1];
             mTmp[2] = NORMALS[f][2];
-            transform(mTmp, part, swing, false, cosYaw, sinYaw, cosPitch, sinPitch);
+            transform(mTmp, part, false, cosYaw, sinYaw, cosPitch, sinPitch);
             if (mTmp[2] <= 0.001f) continue;
             float light = LIGHT_X * mTmp[0] + LIGHT_Y * mTmp[1] + LIGHT_Z * mTmp[2];
             float brightness = 0.55f + 0.45f * Math.max(0f, light);
@@ -435,7 +679,7 @@ public class SkinModelView extends View {
                 mTmp[0] = sel[0] == 0 ? bx0 : bx1;
                 mTmp[1] = sel[1] == 0 ? by0 : by1;
                 mTmp[2] = sel[2] == 0 ? bz0 : bz1;
-                transform(mTmp, part, swing, true, cosYaw, sinYaw, cosPitch, sinPitch);
+                transform(mTmp, part, true, cosYaw, sinYaw, cosPitch, sinPitch);
                 mDst[k * 2] = cx + mTmp[0] * scale;
                 mDst[k * 2 + 1] = cy - (mTmp[1] - 16f) * scale;
             }
@@ -459,7 +703,7 @@ public class SkinModelView extends View {
             mSrc[4] = 0;
             mSrc[5] = bh;
             if (!mMatrix.setPolyToPoly(mSrc, 0, mDst, 0, 3)) continue;
-                                                   
+
             int step = Math.min(SHADE_STEPS, Math.max(0, Math.round(brightness * SHADE_STEPS)));
             mPaint.setColorFilter(mShadeFilters[step]);
             canvas.drawBitmap(bmp, mMatrix, mPaint);
