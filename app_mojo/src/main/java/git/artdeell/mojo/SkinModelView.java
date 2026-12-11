@@ -17,6 +17,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
+import androidx.preference.PreferenceManager;
+
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Random;
@@ -51,6 +53,9 @@ public class SkinModelView extends View {
     private static final long RETURN_DELAY_MS = 2000;
     /** За сколько модель плавно возвращается назад */
     private static final long RETURN_DURATION_MS = 500;
+
+    /** Ключ настройки «Персонаж танцует» (вкладка «Вид»). По умолчанию включено. */
+    public static final String PREF_DANCES = "characterDances";
 
     // Номера частей тела (в том же порядке, как они создаются в buildParts)
     private static final int HEAD = 0, BODY = 1, R_ARM = 2, L_ARM = 3, R_LEG = 4, L_LEG = 5;
@@ -433,6 +438,11 @@ public class SkinModelView extends View {
 
     private void startNextAnimation() {
         if (!isAttachedToWindow() || mParts == null || ANIM_ENABLED.length == 0) return;
+        // Выключено в настройках: просто проверим снова чуть позже
+        if (!PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PREF_DANCES, true)) {
+            scheduleNextAnim();
+            return;
+        }
         // Пока модель трогают или она возвращается на место, не мешаем: попробуем чуть позже
         if (mDragging || mReturnAnimator != null || !isAtStart()) {
             postDelayed(mNextAnimRunnable, 500);
