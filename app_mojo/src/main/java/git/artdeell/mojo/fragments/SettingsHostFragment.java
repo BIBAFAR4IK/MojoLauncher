@@ -12,7 +12,6 @@ import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.prefs.screens.LauncherPreferenceControlFragment;
 import git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment;
-import git.artdeell.mojo.prefs.screens.LauncherPreferenceVideoFragment;
 
 /** Экран настроек со вкладками (Вид, Звук, Игра, Файлы, Аккаунт, Лаунчер, Ещё) */
 public class SettingsHostFragment extends Fragment {
@@ -31,9 +30,9 @@ public class SettingsHostFragment extends Fragment {
 
     private static Class<? extends Fragment> fragmentForTab(int tab) {
         switch (tab) {
-            case 0: return LauncherPreferenceVideoFragment.class;   // Вид
+            case 0: return SettingsLookFragment.class;              // Вид (оформление и анимации)
             case 2: return LauncherPreferenceControlFragment.class; // Игра (управление)
-            case 5: return LauncherPreferenceFragment.class;        // Лаунчер (Java, прочее, эксперименты)
+            case 5: return LauncherPreferenceFragment.class;        // Лаунчер (видео, Java, прочее, эксперименты)
             case 6: return SettingsMoreFragment.class;              // Ещё
             default: return SettingsSoonFragment.class;             // Звук, Файлы, Аккаунт - скоро
         }
