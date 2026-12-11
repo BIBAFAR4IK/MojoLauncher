@@ -90,6 +90,8 @@ public class SkinModelView extends View {
     private final float[][] mPartRot = new float[6][3];
     private float mOffsetY;
     private float mAnimYaw;
+    /** Масштаб камеры: 1 = обычный. Во время прыжка уменьшается, чтобы голова не уходила за край */
+    private float mZoom = 1f;
     private int mCurrentAnim = -1;
     private int mLastAnim = -1;
     private long mAnimStartMs;
@@ -481,6 +483,7 @@ public class SkinModelView extends View {
         }
         mOffsetY = 0f;
         mAnimYaw = 0f;
+        mZoom = 1f;
     }
 
     private static float smooth(float x) {
@@ -550,6 +553,7 @@ public class SkinModelView extends View {
                 float u = t / duration;
                 float jump = (float) Math.sin(Math.PI * u);
                 mOffsetY = 4.5f * jump;
+                mZoom = 1f - 0.14f * jump; // камера чуть отъезжает, пока персонаж в воздухе
                 mAnimYaw = twoPi * smooth(u);
                 mPartRot[R_ARM][2] = -deg(155) * jump;
                 mPartRot[L_ARM][2] = deg(155) * jump;
@@ -625,8 +629,11 @@ public class SkinModelView extends View {
         final float yaw = mYaw + mAnimYaw;
         final float cosYaw = (float) Math.cos(yaw), sinYaw = (float) Math.sin(yaw);
         final float cosPitch = (float) Math.cos(PITCH), sinPitch = (float) Math.sin(PITCH);
-        final float scale = Math.min(height * 0.98f / 33f, width * 0.98f / 18f);
-        final float cx = width / 2f, cy = height / 2f;
+        final float baseScale = Math.min(height * 0.98f / 33f, width * 0.98f / 18f);
+        final float scale = baseScale * mZoom;
+        final float cx = width / 2f;
+        // Когда камера отъезжает, ноги остаются на месте, а не уезжают к центру
+        final float cy = height / 2f + 16f * baseScale * (1f - mZoom);
 
         // Сортируем части от дальних к ближним, чтобы ближние рисовались поверх
         final float[] depth = new float[parts.length];
