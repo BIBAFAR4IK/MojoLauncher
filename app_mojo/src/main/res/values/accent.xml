@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Цвет кнопок: четыре оттенка акцентного цвета и готовые наборы для палитры в настройках -->
+<resources>
+    <attr name="accentLight" format="color" />
+    <attr name="accentMain" format="color" />
+    <attr name="accentPressed" format="color" />
+    <attr name="accentDark" format="color" />
+
+    <style name="AccentC0">
+        <item name="accentLight">#7DF0A8</item>
+        <item name="accentMain">#2FD16B</item>
+        <item name="accentPressed">#239A4F</item>
+        <item name="accentDark">#1B8F45</item>
+    </style>
+    <style name="AccentC1">
+        <item name="accentLight">#C3E67E</item>
+        <item name="accentMain">#9CD629</item>
+        <item name="accentPressed">#739E1E</item>
+        <item name="accentDark">#5D8018</item>
+    </style>
+    <style name="AccentC2">
+        <item name="accentLight">#7ADDCB</item>
+        <item name="accentMain">#22C7A9</item>
+        <item name="accentPressed">#19937D</item>
+        <item name="accentDark">#147765</item>
+    </style>
+    <style name="AccentC3">
+        <item name="accentLight">#80D3F0</item>
+        <item name="accentMain">#2CB6E7</item>
+        <item name="accentPressed">#2086AA</item>
+        <item name="accentDark">#1A6D8A</item>
+    </style>
+    <style name="AccentC4">
+        <item name="accentLight">#93BBFF</item>
+        <item name="accentMain">#4C8EFF</item>
+        <item name="accentPressed">#3869BC</item>
+        <item name="accentDark">#2D5599</item>
+    </style>
+    <style name="AccentC5">
+        <item name="accentLight">#A6A6FF</item>
+        <item name="accentMain">#6B6BFF</item>
+        <item name="accentPressed">#4F4FBC</item>
+        <item name="accentDark">#404099</item>
+    </style>
+    <style name="AccentC6">
+        <item name="accentLight">#C3A6FF</item>
+        <item name="accentMain">#9B6BFF</item>
+        <item name="accentPressed">#724FBC</item>
+        <item name="accentDark">#5D4099</item>
+    </style>
+    <style name="AccentC7">
+        <item name="accentLight">#FFA5CC</item>
+        <item name="accentMain">#FF6AAA</item>
+        <item name="accentPressed">#BC4E7D</item>
+        <item name="accentDark">#993F66</item>
+    </style>
+    <style name="AccentC8">
+        <item name="accentLight">#FFA69F</item>
+        <item name="accentMain">#FF6B5F</item>
+        <item name="accentPressed">#BC4F46</item>
+        <item name="accentDark">#994039</item>
+    </style>
+    <style name="AccentC9">
+        <item name="accentLight">#F9BD8A</item>
+        <item name="accentMain">#F6923C</item>
+        <item name="accentPressed">#B66C2C</item>
+        <item name="accentDark">#935724</item>
+    </style>
+    <style name="AccentC10">
+        <item name="accentLight">#F9DE8A</item>
+        <item name="accentMain">#F6C93C</item>
+        <item name="accentPressed">#B6942C</item>
+        <item name="accentDark">#937824</item>
+    </style>
+    <style name="AccentC11">
+        <item name="accentLight">#7FD3AB</item>
+        <item name="accentMain">#2BB673</item>
+        <item name="accentPressed">#1F8655</item>
+        <item name="accentDark">#196D45</item>
+    </style>
+    <style name="AccentC12">
+        <item name="accentLight">#9EECCF</item>
+        <item name="accentMain">#5EE0B0</item>
+        <item name="accentPressed">#45A582</item>
+        <item name="accentDark">#388669</item>
+    </style>
+    <style name="AccentC13">
+        <item name="accentLight">#A8DBFF</item>
+        <item name="accentMain">#6FC3FF</item>
+        <item name="accentPressed">#5290BC</item>
+        <item name="accentDark">#427599</item>
+    </style>
+    <style name="AccentC14">
+        <item name="accentLight">#88A8EB</item>
+        <item name="accentMain">#3A6FDF</item>
+        <item name="accentPressed">#2A52A5</item>
+        <item name="accentDark">#224285</item>
+    </style>
+    <style name="AccentC15">
+        <item name="accentLight">#D3C3FF</item>
+        <item name="accentMain">#B69CFF</item>
+        <item name="accentPressed">#8673BC</item>
+        <item name="accentDark">#6D5D99</item>
+    </style>
+    <style name="AccentC16">
+        <item name="accentLight">#F18FAF</item>
+        <item name="accentMain">#E8457A</item>
+        <item name="accentPressed">#AB335A</item>
+        <item name="accentDark">#8B2949</item>
+    </style>
+    <style name="AccentC17">
+        <item name="accentLight">#FFB8A3</item>
+        <item name="accentMain">#FF8A66</item>
+        <item name="accentPressed">#BC664B</item>
+        <item name="accentDark">#99523D</item>
+    </style>
+    <style name="AccentC18">
+        <item name="accentLight">#FFCF79</item>
+        <item name="accentMain">#FFB020</item>
+        <item name="accentPressed">#BC8217</item>
+        <item name="accentDark">#996913</item>
+    </style>
+    <style name="AccentC19">
+        <item name="accentLight">#E8D0A8</item>
+        <item name="accentMain">#D9B26F</item>
+        <item name="accentPressed">#A08352</item>
+        <item name="accentDark">#826A42</item>
+    </style>
+    <style name="AccentC20">
+        <item name="accentLight">#D8DEE2</item>
+        <item name="accentMain">#BFC8CF</item>
+        <item name="accentPressed">#8D9499</item>
+        <item name="accentDark">#72787C</item>
+    </style>
+    <style name="AccentC21">
+        <item name="accentLight">#F9D680</item>
+        <item name="accentMain">#F6BC2C</item>
+        <item name="accentPressed">#B68B20</item>
+        <item name="accentDark">#93701A</item>
+    </style>
+    <style name="AccentC22">
+        <item name="accentLight">#96D4FD</item>
+        <item name="accentMain">#51B8FD</item>
+        <item name="accentPressed">#3B88BB</item>
+        <item name="accentDark">#306E97</item>
+    </style>
+</resources>
