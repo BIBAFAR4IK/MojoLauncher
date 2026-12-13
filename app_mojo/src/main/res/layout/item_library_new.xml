@@ -14,7 +14,7 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:src="@drawable/ic_add"
-        android:tint="#5CC84A" />
+        android:tint="?attr/accentMain" />
 
     <TextView
         android:layout_width="wrap_content"

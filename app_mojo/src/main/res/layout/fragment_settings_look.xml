@@ -59,5 +59,27 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Раздел: Цвет кнопок (кружки добавляются из кода) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/noto_sans_bold"
+            android:paddingStart="4dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="8dp"
+            android:text="ЦВЕТ КНОПОК"
+            android:textColor="#A9B4C2"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:id="@+id/look_palette"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/pixel_panel"
+            android:backgroundTint="#26314A"
+            android:backgroundTintMode="multiply"
+            android:orientation="vertical"
+            android:padding="14dp" />
     </LinearLayout>
 </ScrollView>
