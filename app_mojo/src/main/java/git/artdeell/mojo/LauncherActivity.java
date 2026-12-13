@@ -198,6 +198,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AccentTheme.apply(this); // цвет кнопок из настроек
         setContentView(R.layout.activity_mojo_ui);
         SplashOverlay.show(this);
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
