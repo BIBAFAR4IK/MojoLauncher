@@ -66,7 +66,7 @@ public final class SplashOverlay {
 
         TextView hello = new TextView(activity);
         hello.setText(greeting);
-        hello.setTextColor(Color.parseColor("#9BE8B4"));
+        hello.setTextColor(AccentTheme.resolveLight(activity));
         hello.setTextSize(15);
         if (bold != null) hello.setTypeface(bold);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(
@@ -77,7 +77,7 @@ public final class SplashOverlay {
         FrameLayout track = new FrameLayout(activity);
         track.setBackgroundColor(Color.parseColor("#26314A"));
         final View fill = new View(activity);
-        fill.setBackgroundColor(Color.parseColor("#2FD16B"));
+        fill.setBackgroundColor(AccentTheme.resolveMain(activity));
         final int trackWidth = (int) (220 * d);
         track.addView(fill, new FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(trackWidth, (int) (8 * d));
