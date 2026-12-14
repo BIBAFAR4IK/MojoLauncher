@@ -196,6 +196,11 @@ public class LauncherActivity extends BaseActivity {
     }
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(UiScale.wrap(newBase)); // размер интерфейса из настроек
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AccentTheme.apply(this); // цвет кнопок из настроек
