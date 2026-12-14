@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import git.artdeell.mojo.AccentTheme;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.prefs.screens.LauncherPreferenceControlFragment;
@@ -53,10 +54,11 @@ public class SettingsHostFragment extends Fragment {
         mTab = tab;
         View root = getView();
         if (root == null) return;
+        final int accent = AccentTheme.resolveMain(root.getContext());
         for (int i = 0; i < TAB_IDS.length; i++) {
             TextView t = root.findViewById(TAB_IDS[i]);
             t.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    i == tab ? 0xFF2FD16B : 0xFF26314A));
+                    i == tab ? accent : 0xFF26314A));
         }
         if (!loadContent || getChildFragmentManager().isStateSaved()) return;
         getChildFragmentManager().beginTransaction()
