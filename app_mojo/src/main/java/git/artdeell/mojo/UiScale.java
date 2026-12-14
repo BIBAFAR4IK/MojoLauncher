@@ -7,7 +7,8 @@ import androidx.preference.PreferenceManager;
 
 /**
  * Размер интерфейса лаунчера (настройка «Вид», раздел «Доступность»): 100, 115, 130 или 150%.
- * Работает так: окну лаунчера говорим, что плотность экрана больше, и всё в нём (кнопки, тексты) растёт.
+ * Как у Милиды, увеличиваются только тексты. Кнопки и карточки остаются на своих местах, поэтому
+ * раскладка не ломается. Работает через масштаб шрифта окна лаунчера.
  */
 public final class UiScale {
     public static final String PREF_KEY = "uiScalePercent";
@@ -32,7 +33,7 @@ public final class UiScale {
         int percent = getPercent(base);
         if (percent == 100) return base;
         Configuration config = new Configuration(base.getResources().getConfiguration());
-        config.densityDpi = Math.round(config.densityDpi * percent / 100f);
+        config.fontScale = config.fontScale * percent / 100f;
         return base.createConfigurationContext(config);
     }
 }
