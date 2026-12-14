@@ -218,8 +218,8 @@ public final class NewInstanceDialog {
 
     private void styleChip(TextView chip, boolean selected) {
         chip.setBackgroundTintMode(PorterDuff.Mode.MULTIPLY);
-        chip.setBackgroundTintList(ColorStateList.valueOf(selected ? 0xFF56875D : 0xFF5A5B64));
-        chip.setTextColor(selected ? COLOR_GREEN : 0xFFE6E7EC);
+        chip.setBackgroundTintList(ColorStateList.valueOf(selected ? AccentTheme.resolveSoft(mActivity) : 0xFF5A5B64));
+        chip.setTextColor(selected ? AccentTheme.resolveMain(mActivity) : 0xFFE6E7EC);
     }
 
     private void styleLoaderChips() {
