@@ -25,7 +25,7 @@ import git.artdeell.mojo.SkinModelView;
  * Новые настройки добавляются так же: секция в fragment_settings_look.xml + запись в SharedPreferences.
  */
 public class SettingsLookFragment extends Fragment {
-    private static final int SWATCHES_PER_ROW = 8;
+    private static final int MAX_SWATCHES_PER_ROW = 16;
 
     public SettingsLookFragment() {
         super(R.layout.fragment_settings_look);
@@ -49,32 +49,45 @@ public class SettingsLookFragment extends Fragment {
         buildPalette((LinearLayout) view.findViewById(R.id.look_palette), context);
     }
 
-    /** Кружки с цветами: по 8 в ряд. Нажатие выбирает цвет и пересоздаёт окно, чтобы кнопки перекрасились. */
+    /**
+     * Кружки с цветами, как у Милиды: ряды на всю ширину, до 16 в ряду. Если места мало, в ряду их меньше.
+     * Нажатие выбирает цвет и пересоздаёт окно, чтобы кнопки перекрасились.
+     */
     private void buildPalette(LinearLayout palette, Context context) {
-        final int selected = AccentTheme.getSelected(context);
-        LinearLayout row = null;
-        for (int i = 0; i < AccentTheme.count(); i++) {
-            if (i % SWATCHES_PER_ROW == 0) {
-                row = new LinearLayout(context);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                rowParams.topMargin = i == 0 ? 0 : dp(context, 8);
-                palette.addView(row, rowParams);
-            }
-            View swatch = new View(context);
-            swatch.setBackground(makeSwatch(context, AccentTheme.mainColor(i), i == selected));
-            LinearLayout.LayoutParams swatchParams = new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36));
-            swatchParams.rightMargin = dp(context, 8);
-            row.addView(swatch, swatchParams);
+        palette.post(() -> {
+            int available = palette.getWidth() - palette.getPaddingLeft() - palette.getPaddingRight();
+            if (available <= 0) return;
+            final int gap = dp(context, 8);
+            int perRow = MAX_SWATCHES_PER_ROW;
+            while (perRow > 4 && (available - gap * (perRow - 1)) / perRow < dp(context, 30)) perRow -= 2;
+            final int size = (available - gap * (perRow - 1)) / perRow;
+            final int selected = AccentTheme.getSelected(context);
 
-            final int index = i;
-            swatch.setOnClickListener(v -> {
-                if (index == AccentTheme.getSelected(context)) return;
-                AccentTheme.setSelected(context, index);
-                requireActivity().recreate();
-            });
-        }
+            palette.removeAllViews();
+            LinearLayout row = null;
+            for (int i = 0; i < AccentTheme.count(); i++) {
+                if (i % perRow == 0) {
+                    row = new LinearLayout(context);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    rowParams.topMargin = i == 0 ? 0 : gap;
+                    palette.addView(row, rowParams);
+                }
+                View swatch = new View(context);
+                swatch.setBackground(makeSwatch(context, AccentTheme.mainColor(i), i == selected));
+                LinearLayout.LayoutParams swatchParams = new LinearLayout.LayoutParams(size, size);
+                if (i % perRow != perRow - 1) swatchParams.rightMargin = gap;
+                row.addView(swatch, swatchParams);
+
+                final int index = i;
+                swatch.setOnClickListener(v -> {
+                    if (index == AccentTheme.getSelected(context)) return;
+                    AccentTheme.setSelected(context, index);
+                    requireActivity().recreate();
+                });
+            }
+        });
     }
 
     private static GradientDrawable makeSwatch(Context context, int color, boolean selected) {
