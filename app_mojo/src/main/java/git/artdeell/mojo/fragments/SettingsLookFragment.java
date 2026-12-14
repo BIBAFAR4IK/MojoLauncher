@@ -4,21 +4,26 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
 import git.artdeell.mojo.AccentTheme;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.SkinModelView;
+import git.artdeell.mojo.UiScale;
 
 /**
  * Вкладка «Вид»: оформление. Сейчас здесь «Персонаж танцует» и «Цвет кнопок».
@@ -47,6 +52,9 @@ public class SettingsLookFragment extends Fragment {
 
         // --- Цвет кнопок
         buildPalette((LinearLayout) view.findViewById(R.id.look_palette), context);
+
+        // --- Размер интерфейса
+        buildScaleRow((LinearLayout) view.findViewById(R.id.look_scale_row), context);
     }
 
     /**
@@ -88,6 +96,33 @@ public class SettingsLookFragment extends Fragment {
                 });
             }
         });
+    }
+
+    /** Кнопки размера интерфейса: 100, 115, 130, 150%. Нажатие сохраняет и пересоздаёт окно. */
+    private void buildScaleRow(LinearLayout row, Context context) {
+        final int current = UiScale.getPercent(context);
+        final int accent = AccentTheme.resolveMain(context);
+        for (int i = 0; i < UiScale.OPTIONS.length; i++) {
+            final int percent = UiScale.OPTIONS[i];
+            final boolean selected = percent == current;
+            TextView chip = new TextView(context);
+            chip.setText(percent + "%");
+            chip.setGravity(Gravity.CENTER);
+            chip.setTypeface(ResourcesCompat.getFont(context, R.font.noto_sans_bold));
+            chip.setTextSize(14);
+            chip.setTextColor(selected ? 0xFF0B2610 : 0xFFFFFFFF);
+            chip.setBackgroundResource(R.drawable.pixel_panel);
+            chip.setBackgroundTintMode(PorterDuff.Mode.MULTIPLY);
+            chip.setBackgroundTintList(ColorStateList.valueOf(selected ? accent : 0xFF26314A));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(context, 44), 1f);
+            if (i < UiScale.OPTIONS.length - 1) params.rightMargin = dp(context, 8);
+            row.addView(chip, params);
+            chip.setOnClickListener(v -> {
+                if (percent == UiScale.getPercent(context)) return;
+                UiScale.setPercent(context, percent);
+                requireActivity().recreate();
+            });
+        }
     }
 
     private static GradientDrawable makeSwatch(Context context, int color, boolean selected) {
