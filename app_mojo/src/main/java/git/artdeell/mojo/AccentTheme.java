@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.util.TypedValue;
 
+import androidx.core.graphics.ColorUtils;
 import androidx.preference.PreferenceManager;
 
 /**
@@ -91,10 +92,30 @@ public final class AccentTheme {
         activity.getTheme().applyStyle(STYLES[getSelected(activity)], true);
     }
 
-    /** Основной цвет акцента в теме этого окна (например, для переключателей) */
-    public static int resolveMain(Context context) {
+    /** Цвет из набора оттенков в теме окна; если не нашёлся, берём запасной */
+    private static int resolveAttr(Context context, int attr, int fallback) {
         TypedValue value = new TypedValue();
-        if (context.getTheme().resolveAttribute(R.attr.accentMain, value, true)) return value.data;
-        return MAIN[0];
+        if (context.getTheme().resolveAttribute(attr, value, true)) return value.data;
+        return fallback;
+    }
+
+    /** Основной цвет акцента (переключатели, выбранные вкладки и плитки) */
+    public static int resolveMain(Context context) {
+        return resolveAttr(context, R.attr.accentMain, MAIN[0]);
+    }
+
+    /** Светлый оттенок акцента (подписи) */
+    public static int resolveLight(Context context) {
+        return resolveAttr(context, R.attr.accentLight, 0xFF7DF0A8);
+    }
+
+    /** Приглушённый тон акцента: фон выбранных плиток в окне "Новая сборка" */
+    public static int resolveSoft(Context context) {
+        return ColorUtils.blendARGB(resolveMain(context), 0xFF3C3E48, 0.5f);
+    }
+
+    /** Тёмный фон выбранной карточки сборки: чуть акцента на тёмной основе */
+    public static int resolveCardTint(Context context) {
+        return ColorUtils.blendARGB(resolveMain(context), 0xFF23283A, 0.78f);
     }
 }
