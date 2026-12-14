@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import git.artdeell.mojo.AccentTheme;
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.NewInstanceDialog;
 import git.artdeell.mojo.R;
@@ -189,7 +190,7 @@ public class InstanceLibraryFragment extends Fragment {
             subtitle.setText(describeVersion(Tools.validOrNullString(instance.versionId)));
 
             boolean selected = (position - 1) == mInstances.selectedIndex;
-            bottom.setBackgroundColor(selected ? 0xFF2F4A33 : 0xFF23283A);
+            bottom.setBackgroundColor(selected ? AccentTheme.resolveCardTint(convertView.getContext()) : 0xFF23283A);
 
             menu.setOnClickListener(v -> openInstanceMenu(instance));
             return convertView;
